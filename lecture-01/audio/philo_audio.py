@@ -71,10 +71,22 @@ fx(G.creak(0.5, r_()), LT(15, 0.06), -12, -0.3)                                 
 for k in range(10): fx(G.clink(r_()), LT(15, 0.2) + k * 0.33, -16, -0.3)                        # 齿轮
 fx(I.timpani(F(45), 0.5, r_(), dur=0.8), LT(17, 0.2), -10, -0.4)                                # 苹果落地
 for k in range(14): fx(G.stroll_step(r_(), 0.5), LT(18, 0.32) + k * 0.3, -15, k * 0.05)         # 背着包袱出门
+# 配音：voice/L00.wav … 每句一个文件（tools/voice_join.py 拼好的），放在各句的起点；有配音时配乐让一让
+VO = os.path.join(HERE, "..", "voice"); voice = np.zeros((2, N)); has_voice = False
+for i in range(len(ST)):
+    f = os.path.join(VO, "L%02d.wav" % i)
+    if os.path.exists(f):
+        x = read_wav(f); x = x.mean(0) if np.ndim(x) == 2 else x; add(voice, x, ST[i]); has_voice = True
 room = make_ir(0.9, 9, pre=0.01, hf=1.6)
 music = music + 0.3 * convolve_st(music.mean(0), room); sfx = hp(sfx + 0.2 * convolve_st(sfx.mean(0), room), 40, 2)
 music = music * dbg(-19.0 - integrated(music)); sfx = sfx * dbg(-27.0 - integrated(sfx))
-mix = music + sfx; mix = mix * dbg(-18.0 - integrated(mix))
+if has_voice:
+    voice = voice * dbg(-16.0 - integrated(voice))
+    env = (np.abs(voice).max(0) > 1e-3).astype(float); k = ns(0.35); env = np.clip(np.convolve(env, np.hanning(2 * k) / k, "same"), 0, 1)
+    music = music * dbg(-27.0 - integrated(music)) * dbg(-4.0 * env)[None, :]; sfx = sfx * dbg(-6.0)
+    mix = voice + music + sfx; mix = mix * dbg(-14.5 - integrated(mix))
+else:
+    mix = music + sfx; mix = mix * dbg(-18.0 - integrated(mix))
 peak = np.max(np.abs(mix))
 if peak > dbg(-1.5): mix = np.tanh(mix / peak * 1.5) / np.tanh(1.5) * dbg(-1.5)
 f = ns(0.4); mix[:, :f] *= np.linspace(0, 1, f)[None, :]; f = ns(1.5); mix[:, -f:] *= np.linspace(1, 0, f)[None, :]

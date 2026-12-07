@@ -7,13 +7,13 @@ import { disc as mkDisc, lerp, clamp, sst, PAPER } from './kit.js';
 export const E = { lines: [], starts: [], durs: [], total: 0, scenes: [], cards: [], fps: 30 };
 const CPS = 5.2, GAP = 0.42;
 
-// lines: [{ text, gap }]；voice: [[start, end], ...]（有录音时逐句的起止秒）
+// lines: [{ text, gap }]；voice: 有配音时每句的时长（秒），没有就按字数估
 export function setScript(lines, voice) {
   E.lines = lines; let t = 0.5;
   lines.forEach((l, i) => {
     const n = l.text.replace(/[，。：？！“”《》、\s]/g, '').length;
-    if (voice && voice[i]) { E.starts[i] = voice[i][0]; E.durs[i] = voice[i][1] - voice[i][0]; t = voice[i][1] + (l.gap || 0); }
-    else { E.starts[i] = t; E.durs[i] = Math.max(1.8, n / CPS + 0.25 * (l.text.match(/[，：。？]/g) || []).length); t += E.durs[i] + GAP + (l.gap || 0); }
+    E.starts[i] = t; E.durs[i] = voice && voice[i] ? voice[i] : Math.max(1.8, n / CPS + 0.25 * (l.text.match(/[，：。？]/g) || []).length);
+    t += E.durs[i] + GAP + (l.gap || 0);
     l.end = t; // 下一句（或片尾）开始的时刻
   });
   E.total = t + 0.3;

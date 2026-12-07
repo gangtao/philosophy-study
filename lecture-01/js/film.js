@@ -30,7 +30,7 @@ const SCRIPT = [
   /* 22 */ { text: '下一讲，去看最早睡不着的那批人：前苏格拉底。', gap: 3.4 },
 ];
 const voice = await fetch('timing.json').then(r => r.ok ? r.json() : null).catch(() => null);
-setScript(SCRIPT, voice && voice.lines);
+setScript(SCRIPT, voice && voice.durs);
 card(1, 2.5, '<h1>什么是哲学</h1><h2>思想为什么有“力量”</h2><div class="seal">《思想的力量》· 第 1 讲</div>');
 card(22, 3.3, '<h1 style="font-size:10vh">下一讲 · 前苏格拉底</h1><h2>《思想的力量》· 第 1 讲完</h2>');
 

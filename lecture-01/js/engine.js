@@ -102,7 +102,10 @@ export async function boot() {
   E.scenes = E.scenes.map(({ l0, l1, def }) => { const s = new Scene({ l0, l1, ...def }); def.build(s); return s; });
   // 卡片（片名、片尾）：插在某一句后面的空档里
   for (const c of E.cards) { c.t0 = c.after < 0 ? 0 : E.lines[c.after].end - (E.lines[c.after].gap || 0) + 0.1; c.t1 = c.t0 + c.dur; }
-  window.__info = { total: E.total, fps: E.fps, frames: Math.ceil(E.total * E.fps), starts: E.starts, durs: E.durs, lines: E.lines.map(l => l.text) };
+  const T = (sc, tau) => { const i = Math.min(sc.l1, sc.l0 + Math.floor(tau)); return LT(i, Math.min(1, tau - (i - sc.l0))); }; // 场景里的 τ 换成秒
+  window.__info = { total: E.total, fps: E.fps, frames: Math.ceil(E.total * E.fps), starts: E.starts, durs: E.durs, lines: E.lines.map(l => l.text),
+    scenes: E.scenes.map(sc => ({ l0: sc.l0, l1: sc.l1, bg: sc.bg || 'day', t0: sc.l0 === 0 ? 0 : E.starts[sc.l0] - 0.25, t1: E.lines[sc.l1].end - 0.25, pops: sc.labels.map(L => T(sc, L.t0)) })),
+    cards: E.cards.map(c => [c.t0, c.t1]) };
   window.__seek = seek; seek(+(new URLSearchParams(location.search).get('t') || 0));
   if (!new URLSearchParams(location.search).has('shot')) play();
 }
@@ -120,7 +123,7 @@ function seek(t) {
     const last = act === E.scenes[E.scenes.length - 1];
     fade = Math.max(1 - sst(act.t0, act.t0 + 0.3, t), last ? 0 : sst(act.t1 - 0.3, act.t1, t));
     if (act.l0 === 0) fade = Math.max(1 - sst(0, 0.4, t), sst(act.t1 - 0.3, act.t1, t));
-    chapEl.textContent = act.chap || ''; chapEl.style.display = act.chap ? '' : 'none';
+    if (chapEl.dataset.h !== (act.chap || '')) { chapEl.innerHTML = chapEl.dataset.h = act.chap || ''; } chapEl.style.display = act.chap ? '' : 'none';
     fadeEl.style.background = '#' + scene3.background.getHexString();
   }
   let ch = null;

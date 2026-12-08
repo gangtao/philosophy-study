@@ -60,19 +60,19 @@ for a, b in TL["cards"]:
 # 几处点题的音效
 fx = lambda x, t, db=-8, p=0.0: add(sfx, x, t, p, dbg(db))
 fx(G.water_bed(DU[0] + 0.5, r_(), 0.4), LT(0), -21)                                             # 米利都的海边
-fx(I.timpani(F(36), 0.9, r_(), dur=2.2), LT(1, 0.25), -6, -0.4); fx(G.whoosh(0.5, r_(), peak=0.6, f_lo=800, f_hi=4000), LT(1, 0.24), -10, -0.4)  # 打雷
-fx(G.water_bed(DU[1] * 0.6, r_(), 0.6), LT(1, 0.4), -18, 0.4); fx(G.splash_big(r_()), LT(1, 0.62), -12, 0.4)  # 翻船
-for k in range(7): fx(G.clink(r_()), LT(5, 0.81) + k * 0.11, -12, 0.0)                          # 金币
-fx(G.whoosh(0.5, r_(), peak=0.4, f_lo=400, f_hi=2000), LT(9, 0.63), -12, -0.2); fx(G.whoosh(0.5, r_(), peak=0.4, f_lo=400, f_hi=2000), LT(9, 0.79), -12, 0.2)  # 接力棒
-for frac, ratio in [(0.07, 1), (0.21, 2), (0.57, 1.5), (0.81, 4 / 3)]:                          # 琴弦：基准音、八度、五度、四度
+fx(I.timpani(F(36), 0.9, r_(), dur=2.2), LT(1, 0.37), -6, -0.4); fx(G.whoosh(0.5, r_(), peak=0.6, f_lo=800, f_hi=4000), LT(1, 0.36), -10, -0.4)  # 打雷
+fx(G.water_bed(DU[1] * 0.6, r_(), 0.6), LT(1, 0.4), -18, 0.4); fx(G.splash_big(r_()), LT(1, 0.7), -12, 0.4)  # 翻船
+for k in range(7): fx(G.clink(r_()), LT(5, 0.88) + k * 0.11, -12, 0.0)                          # 金币
+fx(G.whoosh(0.5, r_(), peak=0.4, f_lo=400, f_hi=2000), LT(9, 0.71), -12, -0.2); fx(G.whoosh(0.5, r_(), peak=0.4, f_lo=400, f_hi=2000), LT(9, 0.85), -12, 0.2)  # 接力棒
+for frac, ratio in [(0.07, 1), (0.23, 2), (0.65, 1.5), (0.89, 4 / 3)]:                          # 琴弦：基准音、八度、五度、四度
     fx(I.pluck(F(50) * ratio, 0.9, r_(), dur=2.6, bright=0.6), LT(11, frac), -3, 0.0)
-fx(G.push_thump(r_()), LT(13, 0.72), -8, -0.3); fx(G.splash_big(r_()), LT(13, 0.95), -9, 0.4)    # 希帕索斯落水
+fx(G.push_thump(r_()), LT(13, 0.8), -8, -0.3); fx(G.splash_big(r_()), LT(13, 0.985), -9, 0.4)    # 希帕索斯落水
 fx(G.water_bed(DU[14] + 0.4, r_(), 0.7, slosh_rate=1.2), LT(14), -19)                           # 河
-for k in range(int(DU[19] * 0.7 / 0.17)): fx(G.stroll_step(r_(), 0.3), LT(19, 0.2) + k * 0.17, -16, -0.5 + k * 0.03)  # 阿基里斯在跑
-fx(G.hammer_hit(r_(), 0.5), LT(21, 0.8), -12); fx(G.hammer_hit(r_(), 0.5), LT(21, 0.96), -12)    # 积木落位
-fx(I.timpani(F(33), 0.9, r_(), dur=2.6), LT(23, 0.57), -5); fx(G.whoosh(0.9, r_(), peak=0.6, f_lo=200, f_hi=1500), LT(23, 0.57), -9)  # 火山喷
-fx(G.clink(r_(), bright=0.7), LT(23, 0.86), -6, -0.5)                                           # 铜鞋落地
-for k in range(9): fx(G.clink(r_(), bright=1.3), LT(25, 0.12) + k * DU[25] * 0.05, -20, R.uniform(-0.5, 0.2))  # 原子相碰
+for k in range(int(DU[19] * 0.7 / 0.17)): fx(G.stroll_step(r_(), 0.3), LT(19, 0.24) + k * 0.17, -16, -0.5 + k * 0.03)  # 阿基里斯在跑
+fx(G.hammer_hit(r_(), 0.5), LT(21, 0.87), -12); fx(G.hammer_hit(r_(), 0.5), LT(21, 0.97), -12)    # 积木落位
+fx(I.timpani(F(33), 0.9, r_(), dur=2.6), LT(23, 0.64), -5); fx(G.whoosh(0.9, r_(), peak=0.6, f_lo=200, f_hi=1500), LT(23, 0.64), -9)  # 火山喷
+fx(G.clink(r_(), bright=0.7), LT(23, 0.9), -6, -0.5)                                           # 铜鞋落地
+for k in range(9): fx(G.clink(r_(), bright=1.3), LT(28, 0.12) + k * DU[28] * 0.05, -20, R.uniform(-0.5, 0.2))  # 原子相碰
 # 配音：voice/L00.wav … 每句一个文件（tools/voice_join.py 拼好的），放在各句的起点；有配音时配乐让一让
 VO = os.path.join(HERE, "..", "voice"); voice = np.zeros((2, N)); has_voice = False
 for i in range(len(ST)):

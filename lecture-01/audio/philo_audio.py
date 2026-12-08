@@ -76,7 +76,7 @@ VO = os.path.join(HERE, "..", "voice"); voice = np.zeros((2, N)); has_voice = Fa
 for i in range(len(ST)):
     f = os.path.join(VO, "L%02d.wav" % i)
     if os.path.exists(f):
-        x = read_wav(f); x = x.mean(0) if np.ndim(x) == 2 else x; add(voice, x, ST[i]); has_voice = True
+        x, _sr = read_wav(f); add(voice, x.mean(0), ST[i]); has_voice = True
 room = make_ir(0.9, 9, pre=0.01, hf=1.6)
 music = music + 0.3 * convolve_st(music.mean(0), room); sfx = hp(sfx + 0.2 * convolve_st(sfx.mean(0), room), 40, 2)
 music = music * dbg(-19.0 - integrated(music)); sfx = sfx * dbg(-27.0 - integrated(sfx))

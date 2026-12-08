@@ -3,12 +3,14 @@
 # 停顿不指望语音合成自己停：句号、问号之间固定加 0.46 秒，冒号后 0.34 秒，逗号处切开的小段之间 0.24 秒。
 import sys, os, re, json, glob
 import numpy as np
+from scipy.signal import resample_poly
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', 'audio'))
 from dsp import read_wav, write_wav, SR
 src = sys.argv[1]; out = os.path.join(HERE, '..', 'voice'); os.makedirs(out, exist_ok=True)
 sb = json.load(open(os.path.join(out, 'storyboard.json'), encoding='utf-8'))
 def load(f):
-    x = read_wav(f); x = x.mean(0) if np.ndim(x) == 2 else x
+    x, sr = read_wav(f); x = x.mean(0)
+    if sr != SR: x = resample_poly(x, SR, sr)
     a = np.abs(x); th = max(1e-4, a.max() * 0.02); idx = np.where(a > th)[0]   # 掐掉头尾的静音
     return x[max(0, idx[0] - int(0.02 * SR)): idx[-1] + int(0.06 * SR)]
 durs = []

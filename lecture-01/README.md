@@ -36,3 +36,8 @@ ffmpeg -i out/video.mp4 -i audio/mix.wav -map 0:v -map 1:a -c:v libx264 -crf 20 
 - 改解说：改 `js/film.js` 开头的 `SCRIPT`，时间自动重排。
 - 加配音：把每句的起止秒数写进 `timing.json`（`{"lines": [[起, 止], ...]}`），镜头、字幕、配乐都会跟着对齐。
 - 新标签加完跑一遍 `tools/audit.js`。左上角有章节牌，标签要避开；标签高度超过 8 左右会出画。
+
+
+## 网页版
+
+`index.html` 直接能看：声音用 `audio/mix.m4a`（由 `audio/mix.wav` 转出：`ffmpeg -i audio/mix.wav -c:a aac -b:a 128k audio/mix.m4a`），画面时间跟着声音走。带 `?shot=1` 时不显示播放按钮和进度条，给截图和渲染工具用。

@@ -135,4 +135,20 @@ function seek(t) {
   fadeEl.style.opacity = fade;
   renderer.render(scene3, cam);
 }
-function play() { let t0 = performance.now(), base = +(new URLSearchParams(location.search).get('t') || 0); const f = () => { const t = base + (performance.now() - t0) / 1000; seek(t % E.total); requestAnimationFrame(f); }; f(); }
+// 网页播放：有声音，时间跟着声音走；点画面暂停/继续，点底部进度条跳转。声音文件缺失时退回按时钟走
+function play() {
+  const q = new URLSearchParams(location.search), base = +(q.get('t') || 0);
+  const au = new Audio('audio/mix.m4a'); au.preload = 'auto';
+  const st = document.getElementById('start'), bar = document.getElementById('bar'), fill = bar && bar.firstElementChild;
+  let noAudio = false, clock0 = 0, on = false, t = base;
+  au.addEventListener('error', () => { noAudio = true; });
+  const now = () => noAudio ? Math.min(E.total, (performance.now() - clock0) / 1000) : au.currentTime;
+  const go = (from) => { if (from != null) { t = from; if (!noAudio) au.currentTime = from; } clock0 = performance.now() - t * 1000; on = true; if (!noAudio) au.play().catch(() => { noAudio = true; }); if (st) st.style.display = 'none'; };
+  const stop = (txt) => { on = false; au.pause(); if (st) { st.firstElementChild.textContent = txt; st.style.display = ''; } };
+  if (st) st.onclick = () => go(t >= E.total - 0.05 ? 0 : t);
+  document.getElementById('gl').onclick = () => { if (on) stop('继续'); };
+  if (bar) bar.onclick = (e) => { go(clamp(e.clientX / innerWidth, 0, 0.999) * E.total); };
+  addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); on ? stop('继续') : go(t >= E.total - 0.05 ? 0 : t); } });
+  const f = () => { if (on) { t = now(); if (t >= E.total - 0.05 || au.ended) { t = E.total; stop('重看'); } seek(t); if (fill) fill.style.width = (t / E.total * 100) + '%'; } requestAnimationFrame(f); };
+  seek(base || 2.5); f(); // 没开始时先摆一帧画面当封面
+}

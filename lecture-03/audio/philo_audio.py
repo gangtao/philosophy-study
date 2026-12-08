@@ -60,18 +60,18 @@ for a, b in TL["cards"]:
 # 几处点题的音效
 fx = lambda x, t, db=-8, p=0.0: add(sfx, x, t, p, dbg(db))
 fx(G.whoosh(1.2, r_(), peak=0.4, f_lo=300, f_hi=1800), LT(2, 0.4), -12, -0.1)                      # 哲学从天上落下来
-fx(G.breeze(DU[4] * 0.3, r_(), 1.0), LT(4, 0.68), -14)                                           # 风
-fx(I.timpani(F(38), 0.8, r_(), dur=2.4), LT(6, 0.84), -7)                                        # 神谕：没有
-for f in (0.24, 0.34, 0.44, 0.54, 0.74): fx(G.hammer_hit(r_(), 0.4), LT(12, f), -15, -0.4 + f)   # 流程图五步
-for k, d in enumerate([0, 2, 4, 7]): fx(I.glock(F(deg(d)) * 2, 0.4, r_(), dur=1.2), LT(14, 0.42) + k * 0.12, -8, 0.3 - 0.15 * k)  # 思想生出来
+fx(G.breeze(DU[4] * 0.3, r_(), 1.0), LT(4, 0.8), -14)                                           # 风
+fx(I.timpani(F(38), 0.8, r_(), dur=2.4), LT(6, 0.94), -7)                                        # 神谕：没有
+for f in (0.19, 0.29, 0.39, 0.49, 0.7): fx(G.hammer_hit(r_(), 0.4), LT(12, f), -15, -0.4 + f)   # 流程图五步
+for k, d in enumerate([0, 2, 4, 7]): fx(I.glock(F(deg(d)) * 2, 0.4, r_(), dur=1.2), LT(14, 0.46) + k * 0.12, -8, 0.3 - 0.15 * k)  # 思想生出来
 fx(G.creak(1.4, r_()), LT(16, 0.1), -14, 0.2)                                                    # 拔河
-fx(G.wood_crack(r_()), LT(18, 0.75), -10, 0.3)                                                   # 掰开雕像
-fx(I.timpani(F(36), 0.8, r_(), dur=2.0), LT(19, 0.12), -8, 0.3); fx(G.splash_big(r_()), LT(19, 0.5), -10, -0.2)  # 打雷，下雨
+fx(G.wood_crack(r_()), LT(18, 0.81), -10, 0.3)                                                   # 掰开雕像
+fx(I.timpani(F(36), 0.8, r_(), dur=2.0), LT(19, 0.12), -8, 0.3); fx(G.splash_big(r_()), LT(19, 0.53), -10, -0.2)  # 打雷，下雨
 fx(I.glock(F(57), 0.5, r_(), dur=1.4), LT(20, 0.3), -8, -0.3)                                     # 红灯亮
 fx(G.push_thump(r_()), LT(23, 0.8), -9, 0.3)                                                     # 大马被叮了一下
-fx(G.hammer_hit(r_(), 0.9), LT(24, 0.92), -8); fx(G.hammer_hit(r_(), 0.9), LT(24, 0.92) + 0.3, -10)  # 法槌
+fx(G.hammer_hit(r_(), 0.9), LT(24, 0.91), -8); fx(G.hammer_hit(r_(), 0.9), LT(24, 0.91) + 0.3, -10)  # 法槌
 fx(G.clink(r_(), bright=0.6), LT(26, 0.31), -8, 0.2)                                              # 杯子落地
-for f in (0.3, 0.5, 0.68): fx(G.stroll_step(r_(), 0.3), LT(28, f), -12)                           # 三个时辰
+for f in (0.26, 0.45, 0.62): fx(G.stroll_step(r_(), 0.3), LT(28, f), -12)                           # 三个时辰
 # 配音：voice/L00.wav … 每句一个文件（tools/voice_join.py 拼好的），放在各句的起点；有配音时配乐让一让
 VO = os.path.join(HERE, "..", "voice"); voice = np.zeros((2, N)); has_voice = False
 for i in range(len(ST)):

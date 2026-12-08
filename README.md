@@ -8,4 +8,4 @@
 
 在线看（GitHub Pages）：https://gangtao.github.io/philosophy-study/ 。网页版带解说和配乐，点“播放”开始，点画面暂停，点底部进度条跳转。
 
-Pages 的设置：仓库 Settings → Pages → Source 选 “Deploy from a branch”，分支 `main`，目录 `/ (root)`。
+

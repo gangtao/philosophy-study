@@ -2,6 +2,7 @@
 # dsp.py / instruments.py / sfx_gen.py 来自 claude-animated-shorts 技能（MIT）。输出 audio/mix.wav。
 import json, os, sys
 import numpy as np
+from scipy.signal import fftconvolve
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from dsp import *
 import instruments as I
@@ -17,36 +18,15 @@ music, sfx = np.zeros((2, N)), np.zeros((2, N))
 def add(buf, x, t, p=0.0, g=1.0):
     if 0 <= t < DUR - 0.05: place(buf, pan(x, p) if np.ndim(x) == 1 else x, t, g)
 
-# 五声音阶（D 宫：D E F# A B），慢板，拨弦像古琴，每个场景一段，句子之间留气口
-PENTA = [62, 64, 66, 69, 71]
+# 配乐：公版西方古典曲子，按乐谱程序合成（classical.py），每讲一首。这一讲：帕赫贝尔 D 大调卡农
+import classical
+PIECE, SH = "canon", 0
+PENTA = [62 + SH, 64 + SH, 66 + SH, 69 + SH, 71 + SH]   # 钟琴点缀用的五个音，跟着曲子的调走
 deg = lambda d: PENTA[d % 5] + 12 * (d // 5)
-PHRASES = [
-    [(0, 2), (2, 1), (3, 1), (4, 2), (3, 1), (2, 1), (0, 3), (None, 1)],
-    [(3, 2), (4, 1), (5, 1), (4, 2), (2, 1), (3, 1), (1, 3), (None, 1)],
-    [(5, 1), (4, 1), (3, 2), (2, 1), (3, 1), (4, 2), (2, 1), (1, 1), (0, 3), (None, 1)],
-    [(0, 1), (2, 1), (4, 2), (5, 1), (7, 1), (5, 2), (4, 1), (3, 1), (2, 3), (None, 1)],
-]
 Q = 0.62
-def tune(t0, t1, k0=0, vel=0.5, oct=0, night=False):
-    t, k = t0, k0
-    while t < t1 - 2.0:
-        for d, q in PHRASES[k % 4]:
-            dur = q * Q
-            if t >= t1 - 1.0: break
-            if d is not None:
-                f = F(deg(d) + 12 * oct - (2 if night else 0))
-                add(music, I.pluck(f, vel * R.uniform(0.8, 1.0), r_(), dur=max(1.4, dur * 2.2), bright=0.42 if night else 0.55), t + R.uniform(-0.012, 0.012), R.uniform(-0.25, 0.25))
-                if q >= 2: add(music, I.pluck(f / 2, vel * 0.55, r_(), dur=2.4, bright=0.3), t, -0.1)
-            t += dur
-        k += 1
+music += classical.music(PIECE, DUR)[:, :N]
 for i, s in enumerate(SC):
     night = s["bg"] == "night"
-    tune(s["t0"] + 0.4, s["t1"], i, 0.5, 0, night)
-    roots = [50, 45, 47, 43] if not night else [47, 42]
-    t, k = s["t0"], 0
-    while t < s["t1"] - 1:
-        d = min(8 * Q, s["t1"] - t); r = roots[k % len(roots)]
-        add(music, I.pad([F(r), F(r + 7), F(r + 12 + (4 if not night else 3))], d + 0.6, 0.3, r_()), t); t += d; k += 1
     # 标签冒出来：一声很轻的钟琴
     for j, t in enumerate(sorted(s["pops"])):
         add(sfx, I.glock(F(deg(5 + (j * 2) % 6)) * 2, 0.32, r_(), dur=0.9), t + 0.02, R.uniform(-0.4, 0.4))
@@ -56,7 +36,7 @@ for i, s in enumerate(SC):
 # 片名和片尾卡：一个上行的琶音
 for a, b in TL["cards"]:
     for k, d in enumerate([0, 2, 4, 5, 7]): add(music, I.glock(F(deg(d)) * 2, 0.5, r_(), dur=2.0), a + 0.25 + k * 0.14, -0.4 + 0.2 * k)
-    add(music, I.pad([F(50), F(57), F(66)], b - a, 0.35, r_()), a)
+    add(music, I.pad([F(50 + SH), F(57 + SH), F(66 + SH)], b - a, 0.2, r_()), a)
 # 几处点题的音效
 fx = lambda x, t, db=-8, p=0.0: add(sfx, x, t, p, dbg(db))
 fx(G.whoosh(DU[1] * 0.6, r_(), peak=0.5, f_lo=500, f_hi=2400), LT(1, 0.0), -10, 0.0)          # 那张纸飞过大海
@@ -77,12 +57,12 @@ for i in range(len(ST)):
     f = os.path.join(VO, "L%02d.wav" % i)
     if os.path.exists(f):
         x, _sr = read_wav(f); add(voice, x.mean(0), ST[i]); has_voice = True
-room = make_ir(0.9, 9, pre=0.01, hf=1.6)
+room = make_ir(1.4, 9, pre=0.01, hf=1.6)
 music = music + 0.3 * convolve_st(music.mean(0), room); sfx = hp(sfx + 0.2 * convolve_st(sfx.mean(0), room), 40, 2)
 music = music * dbg(-19.0 - integrated(music)); sfx = sfx * dbg(-27.0 - integrated(sfx))
 if has_voice:
     voice = voice * dbg(-16.0 - integrated(voice))
-    env = (np.abs(voice).max(0) > 1e-3).astype(float); k = ns(0.35); env = np.clip(np.convolve(env, np.hanning(2 * k) / k, "same"), 0, 1)
+    env = (np.abs(voice).max(0) > 1e-3).astype(float); k = ns(0.35); env = np.clip(fftconvolve(env, np.hanning(2 * k) / k, "same"), 0, 1)
     music = music * dbg(-27.0 - integrated(music)) * dbg(-4.0 * env)[None, :]; sfx = sfx * dbg(-6.0)
     mix = voice + music + sfx; mix = mix * dbg(-14.5 - integrated(mix))
 else:

@@ -1,0 +1,77 @@
+# 公版西方古典曲子的配乐：按乐谱程序合成（不用任何录音）。music(piece, dur) 返回立体声。
+# moon = 贝多芬《月光》奏鸣曲第一乐章开头；bach = 巴赫 C 大调前奏曲 BWV 846；satie = 萨蒂《裸体歌舞》第一号开头主题；canon = 帕赫贝尔 D 大调卡农
+import numpy as np
+from dsp import *
+import instruments as I
+F = I.m2f
+NOTE = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+def m(s):
+    k = NOTE[s[0]]; s = s[1:]
+    while s[0] in '#b': k += 1 if s[0] == '#' else -1; s = s[1:]
+    return k + 12 * (int(s) + 1)
+def key(f, vel, r, dur, bright=0.3): return I.pluck(f, vel, r, dur=dur, bright=bright, pos=0.12)
+
+BACH = ['C4 E4 G4 C5 E5', 'C4 D4 A4 D5 F5', 'B3 D4 G4 D5 F5', 'C4 E4 G4 C5 E5', 'C4 E4 A4 E5 A5', 'C4 D4 F#4 A4 D5', 'B3 D4 G4 D5 G5',
+        'B3 C4 E4 G4 C5', 'A3 C4 E4 G4 C5', 'D3 A3 D4 F#4 C5', 'G3 B3 D4 G4 B4', 'G3 Bb3 E4 G4 C#5', 'F3 A3 D4 A4 D5', 'F3 Ab3 D4 F4 B4',
+        'E3 G3 C4 G4 C5', 'E3 F3 A3 C4 F4', 'D3 F3 A3 C4 F4', 'G2 D3 G3 B3 F4', 'C3 E3 G3 C4 E4']
+def bach(dur, R, add, step=0.235):
+    t, b = 0.6, 0
+    while t < dur - 4:
+        n = [m(x) for x in BACH[b % len(BACH)].split()]
+        for rep in range(2):
+            for j, k in enumerate([0, 1, 2, 3, 4, 2, 3, 4]):
+                v = (0.5 if j == 0 else 0.34) * R.uniform(0.85, 1.0)
+                add(key(F(n[k]), v, R, 3.2 if j < 2 else 1.6), t + R.uniform(-0.008, 0.008), -0.3 + 0.15 * k)
+                t += step
+        b += 1
+
+SATIE = [None, 'F#5', 'A5', 'G5', 'F#5', 'C#5', 'B4', 'C#5', 'D5', 'A4', None, None] + ['F#4'] + [None] * 11   # 第 5 到 12 小节，每格一拍
+def satie(dur, R, add, q=0.92):
+    t, bar = 0.6, 0
+    while t < dur - 4:
+        g = bar % 2 == 0
+        add(key(F(m('G2' if g else 'D2')), 0.6, R, 4.0, 0.2), t, -0.15)
+        for x in (['B3', 'D4', 'F#4'] if g else ['A3', 'C#4', 'F#4']): add(key(F(m(x)), 0.3, R, 3.2, 0.25), t + q + R.uniform(0, 0.012), 0.1)
+        k = bar % 16
+        if k >= 4:
+            for j in range(3):
+                x = SATIE[((k - 4) % 8) * 3 + j]
+                if x: add(key(F(m(x)), 0.55, R, 6.0 if x == 'F#4' else 3.0 if x == 'A4' else 2.2, 0.4), t + j * q, 0.2)
+        t += 3 * q; bar += 1
+
+CH = [('D3', 'D4 F#4 A4'), ('A2', 'C#4 E4 A4'), ('B2', 'B3 D4 F#4'), ('F#2', 'A3 C#4 F#4'), ('G2', 'B3 D4 G4'), ('D3', 'A3 D4 F#4'), ('G2', 'B3 D4 G4'), ('A2', 'C#4 E4 A4')]
+V1 = 'F#5 E5 D5 C#5 B4 A4 B4 C#5'.split(); V2 = 'D5 C#5 B4 A4 G4 F#4 G4 E4'.split()
+V3 = 'D5 F#5 A5 G5 F#5 D5 F#5 E5 D5 B4 D5 A5 G5 B5 A5 G5'.split()
+def canon(dur, R, add, h=1.5):
+    t, c = 0.6, 0
+    while t < dur - 4:
+        k = c % 8; var = (c // 8) % 3; b, ch = CH[k]
+        add(key(F(m(b)), 0.55, R, 3.5, 0.2), t, -0.2)
+        add(I.pad([F(m(x)) for x in ch.split()], h, 0.22, R, att=0.4, rel=0.8), t)
+        if var < 2:
+            add(key(F(m(V1[k])), 0.5, R, 3.0, 0.4), t, 0.2)
+            if var == 1: add(key(F(m(V2[k])), 0.38, R, 3.0, 0.35), t, -0.05)
+        else:
+            for j in range(2): add(key(F(m(V3[k * 2 + j])), 0.48, R, 2.2, 0.42), t + j * h / 2, 0.2)
+        t += h; c += 1
+
+MOON = [('C#2 C#3', ['G#3 C#4 E4'] * 4), ('B1 B2', ['G#3 C#4 E4'] * 4), ('A1 A2', ['A3 C#4 E4'] * 2), ('F#1 F#2', ['A3 D4 F#4'] * 2),
+        ('G#1 G#2', ['G#3 B#3 F#4', 'G#3 C#4 E4']), ('G#1 G#2', ['G#3 C#4 D#4', 'F#3 B#3 D#4']), ('C#2 C#3', ['E3 G#3 C#4', 'G#3 C#4 E4', 'G#3 C#4 E4', 'G#3 C#4 E4'])]
+def moon(dur, R, add, step=0.4):
+    t, c = 0.6, 0
+    while t < dur - 5:
+        bass, grp = MOON[c % len(MOON)]
+        for x in bass.split(): add(key(F(m(x)), 0.5, R, 5.0, 0.18), t, -0.2)
+        if c % len(MOON) == 6: add(key(F(m('G#4')), 0.5, R, 4.0, 0.4), t + 9 * step, 0.2)   # 主题那个 G#
+        for g in grp:
+            for j, x in enumerate(g.split()):
+                add(key(F(m(x)), (0.36 if j == 0 else 0.3) * R.uniform(0.88, 1.0), R, 2.4, 0.26), t + R.uniform(-0.008, 0.008), 0.05 + 0.1 * j); t += step
+        c += 1
+
+PIECES = {'moon': moon, 'bach': bach, 'satie': satie, 'canon': canon}
+def music(piece, dur, seed=11):
+    R = rng(seed); buf = np.zeros((2, ns(dur)))
+    def add(x, t, p=0.0):
+        if 0 <= t < dur - 0.05: place(buf, pan(x, p) if np.ndim(x) == 1 else x, t, 1.0)
+    PIECES[piece](dur, R, add)
+    return buf

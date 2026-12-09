@@ -27,7 +27,14 @@ export function setScript(lines, voice) {
     l.chunks = chunks.map(c => { const o = { text: c.replace(/[，：]$/, ''), a: a / tot }; a += c.length; o.b = a / tot; return o; });
   });
 }
-export const LT = (i, f = 0) => E.starts[i] + E.durs[i] * f;
+// 剪过的句子：w 是 [[原配音里的秒, 新配音里的秒], …] 的分段线性对应，场景里的 τ 仍按原配音写，这里换算
+const wmap = (w, x, a, b) => {
+  if (x <= w[0][a]) return w[0][b] + (x - w[0][a]);
+  for (let k = 1; k < w.length; k++) if (x <= w[k][a]) { const p = w[k - 1], q = w[k], d = q[a] - p[a]; return d > 1e-9 ? p[b] + (q[b] - p[b]) * (x - p[a]) / d : q[b]; }
+  const z = w[w.length - 1]; return z[b] + (x - z[a]);
+};
+export const LT = (i, f = 0) => { const w = E.lines[i] && E.lines[i].w; return E.starts[i] + (w ? wmap(w, f * w[w.length - 1][0], 0, 1) : E.durs[i] * f); };
+const FR = (i, x) => { const w = E.lines[i].w; return clamp(w ? wmap(w, x, 1, 0) / w[w.length - 1][0] : x / E.durs[i], 0, 1); };
 
 let scene3, cam, renderer, amb, sun, labRoot, subEl, chapEl, fadeEl, cardEl, stars;
 const BG = { day: [0xf3ebd8, 2.4, 0.9, 0xfff4e0], dusk: [0xf1e2c8, 2.25, 1.0, 0xffd9a8], night: [0x2c3654, 1.5, 0.75, 0xa9c0ff], cave: [0x2a2320, 1.15, 0.55, 0xffb070] };
@@ -50,7 +57,7 @@ class Scene {
     const D = { g, t0, t1, ...opt, draws: [...g.querySelectorAll('.draw')] }; for (const e of D.draws) { e.setAttribute('pathLength', '1'); e.style.strokeDasharray = '1 1'; }
     this.dias.push(D); return D;
   }
-  tau(t) { let tau = 0; for (let i = this.l0; i <= this.l1; i++) if (t >= E.starts[i]) tau = i - this.l0 + clamp((t - E.starts[i]) / E.durs[i], 0, 1); return tau; }
+  tau(t) { let tau = 0; for (let i = this.l0; i <= this.l1; i++) if (t >= E.starts[i]) tau = i - this.l0 + FR(i, t - E.starts[i]); return tau; }
   update(t) {
     const tau = this.tau(t), v = new THREE.Vector3();
     for (const a of this.actors) {
@@ -123,7 +130,7 @@ export async function boot() {
   // 卡片（片名、片尾）：插在某一句后面的空档里
   for (const c of E.cards) { c.t0 = c.after < 0 ? 0 : E.lines[c.after].end - (E.lines[c.after].gap || 0) + 0.1; c.t1 = c.t0 + c.dur; }
   const T = (sc, tau) => { const i = Math.min(sc.l1, sc.l0 + Math.floor(tau)); return LT(i, Math.min(1, tau - (i - sc.l0))); }; // 场景里的 τ 换成秒
-  window.__info = { total: E.total, fps: E.fps, frames: Math.ceil(E.total * E.fps), starts: E.starts, durs: E.durs, lines: E.lines.map(l => l.text),
+  window.__info = { total: E.total, fps: E.fps, frames: Math.ceil(E.total * E.fps), starts: E.starts, durs: E.durs, lines: E.lines.map(l => l.text), warps: E.lines.map(l => l.w || null),
     scenes: E.scenes.map(sc => ({ l0: sc.l0, l1: sc.l1, bg: sc.bg || 'day', t0: sc.l0 === 0 ? 0 : E.starts[sc.l0] - 0.25, t1: E.lines[sc.l1].end - 0.25, pops: sc.labels.map(L => T(sc, L.t0)).concat((sc.dias || []).map(D => T(sc, D.t0))) })),
     cards: E.cards.map(c => [c.t0, c.t1]) };
   window.__seek = seek; seek(+(new URLSearchParams(location.search).get('t') || 0));

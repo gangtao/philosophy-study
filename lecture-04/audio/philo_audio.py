@@ -10,7 +10,13 @@ import sfx_gen as G
 
 TL = json.load(open(os.path.join(HERE, "timeline.json")))
 DUR = TL["frames"] / TL["fps"]; N = ns(DUR); ST, DU, SC = TL["starts"], TL["durs"], TL["scenes"]
-LT = lambda i, f=0.0: ST[i] + DU[i] * f
+W = TL.get("warps") or [None] * len(ST)   # 剪过的句子：原配音秒数 → 新配音秒数的分段线性对应
+def wmap(w, x):
+    if x <= w[0][0]: return w[0][1] + x - w[0][0]
+    for p, q in zip(w, w[1:]):
+        if x <= q[0]: return p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0]) if q[0] - p[0] > 1e-9 else q[1]
+    return w[-1][1] + x - w[-1][0]
+LT = lambda i, f=0.0: ST[i] + (wmap(W[i], f * W[i][-1][0]) if W[i] else DU[i] * f)
 R = rng(7)
 r_ = lambda: rng(int(R.integers(1 << 30)))
 F = I.m2f
@@ -42,19 +48,19 @@ fx = lambda x, t, db=-8, p=0.0: add(sfx, x, t, p, dbg(db))
 fx(G.hammer_hit(r_(), 0.9), LT(0, 0.42), -8); fx(G.hammer_hit(r_(), 0.9), LT(0, 0.42) + 0.3, -10)      # 法槌：死刑
 for k, d in enumerate([4, 7, 9]): fx(I.glock(F(deg(d)) * 2, 0.4, r_(), dur=1.4), LT(3, 0.56) + k * 0.1, -9, -0.2 + 0.2 * k)  # 天上的理念亮起来
 for k, d in enumerate([0, 2, 4, 7]): fx(I.glock(F(deg(d)) * 2, 0.4, r_(), dur=1.2), LT(6, 0.3) + k * 0.1, -9, 0.1 * k)       # 圆本身
-fx(G.whoosh(0.8, r_(), peak=0.4, f_lo=300, f_hi=1600), LT(14, 0.4), -11, 0.4)                    # 转身看见火
-fx(G.whoosh(1.6, r_(), peak=0.5, f_lo=600, f_hi=3200), LT(15, 0.1), -12)                           # 出洞，阳光刺眼
-fx(G.oof(r_()), LT(17, 0.34), -12, 0.1)                                                            # 回洞看不清
-fx(I.timpani(F(38), 0.8, r_(), dur=2.4), LT(18, 0.66), -7)                                          # 就是苏格拉底
-for k, d in enumerate([0, 2, 4, 5, 7]): fx(I.glock(F(deg(d)) * 2, 0.4, r_(), dur=1.2), LT(22, 0.9) + k * 0.09, -9, -0.2 + 0.1 * k)  # 男孩找到了
-fx(I.timpani(F(43), 0.7, r_(), dur=2.0), LT(25, 0.9), -8)                                         # 哲学王
-fx(G.splash_big(r_()), LT(26, 0.12), -14, -0.5)                                                   # 船出海
-fx(G.push_thump(r_()), LT(26, 0.6), -9, 0.3)                                                     # 被拿下
-fx(G.wood_crack(r_()), LT(26, 0.88), -10)                                                         # 上机就崩
-for k in range(6): fx(I.glock(F(deg(k)) * 2, 0.3, r_(), dur=0.9), LT(28, 0.72) + k * DU[28] * 0.02, -11, -0.5 + 0.2 * k)   # 九百年的时间条
-for f in (0.53, 0.68, 0.9): fx(G.hammer_hit(r_(), 0.4), LT(29, f), -14, 0.0)                        # 一层一层往上摞
-fx(G.whoosh(1.4, r_(), peak=0.4, f_lo=300, f_hi=1800), LT(33, 0.55), -12, -0.2)                     # 理念落到事物里
-fx(I.glock(F(deg(7)) * 2, 0.5, r_(), dur=1.6), LT(33, 0.86), -8, 0.2)
+fx(G.whoosh(0.8, r_(), peak=0.4, f_lo=300, f_hi=1600), LT(11, 0.4), -11, 0.4)                    # 转身看见火
+fx(G.whoosh(1.6, r_(), peak=0.5, f_lo=600, f_hi=3200), LT(12, 0.1), -12)                           # 出洞，阳光刺眼
+fx(G.oof(r_()), LT(14, 0.34), -12, 0.1)                                                            # 回洞看不清
+fx(I.timpani(F(38), 0.8, r_(), dur=2.4), LT(15, 0.66), -7)                                          # 就是苏格拉底
+for k, d in enumerate([0, 2, 4, 5, 7]): fx(I.glock(F(deg(d)) * 2, 0.4, r_(), dur=1.2), LT(18, 0.9) + k * 0.09, -9, -0.2 + 0.1 * k)  # 男孩找到了
+fx(I.timpani(F(43), 0.7, r_(), dur=2.0), LT(20, 0.9), -8)                                         # 哲学王
+fx(G.splash_big(r_()), LT(21, 0.12), -14, -0.5)                                                   # 船出海
+fx(G.push_thump(r_()), LT(21, 0.6), -9, 0.3)                                                     # 被拿下
+fx(G.wood_crack(r_()), LT(21, 0.88), -10)                                                         # 上机就崩
+for k in range(6): fx(I.glock(F(deg(k)) * 2, 0.3, r_(), dur=0.9), LT(22, 0.72) + k * DU[22] * 0.02, -11, -0.5 + 0.2 * k)   # 九百年的时间条
+for f in (0.53, 0.68, 0.9): fx(G.hammer_hit(r_(), 0.4), LT(23, f), -14, 0.0)                        # 一层一层往上摞
+fx(G.whoosh(1.4, r_(), peak=0.4, f_lo=300, f_hi=1800), LT(27, 0.55), -12, -0.2)                     # 理念落到事物里
+fx(I.glock(F(deg(7)) * 2, 0.5, r_(), dur=1.6), LT(27, 0.86), -8, 0.2)
 # 配音：voice/L00.wav … 每句一个文件（tools/voice_join.py 拼好的），放在各句的起点；有配音时配乐让一让
 VO = os.path.join(HERE, "..", "voice"); voice = np.zeros((2, N)); has_voice = False
 for i in range(len(ST)):

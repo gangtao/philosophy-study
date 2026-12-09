@@ -6,7 +6,7 @@ src = open(os.path.join(os.path.dirname(__file__), '..', 'js', 'film.js'), encod
 block = src[src.index('const SCRIPT = ['):src.index('];', src.index('const SCRIPT = ['))]
 texts = re.findall(r"text: '([^']*)'", block)
 SAY = {  # 读音提示：写给配音看的替换（多音字、数字）
-'别忘了还': '别忘了环', '重装步兵': '众装步兵', '薄弱': '博弱', '公元前 399 年': '公元前三九九年', '《': '', '》': '', '“': '', '”': '',
+'别忘了还': '别忘了环', '德尔斐': '德尔飞', '重装步兵': '众装步兵', '薄弱': '博弱', '公元前 399 年': '公元前三九九年', '《': '', '》': '', '“': '', '”': '',
 }
 scenes = []
 for i, t in enumerate(texts):

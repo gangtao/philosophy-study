@@ -5,3 +5,5 @@ audio/*.wav
 lecture-*/out/
 lecture-02/audio/*.wav
 lecture-02/voice/*.wav
+lecture-03/audio/*.wav
+lecture-03/voice/*.wav

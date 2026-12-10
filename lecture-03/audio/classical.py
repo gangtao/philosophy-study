@@ -9,7 +9,25 @@ def m(s):
     k = NOTE[s[0]]; s = s[1:]
     while s[0] in '#b': k += 1 if s[0] == '#' else -1; s = s[1:]
     return k + 12 * (int(s) + 1)
-def key(f, vel, r, dur, bright=0.3): return I.pluck(f, vel, r, dur=dur, bright=bright, pos=0.12)
+# 有采样包（环境变量 PHILO_SAMPLES）就用真钢琴 Salamander 和 VSCO 弦乐，没有就退回合成音色
+import os, sys
+S = None
+if os.environ.get('PHILO_SAMPLES') and os.path.isdir(os.environ['PHILO_SAMPLES']):
+    os.environ.setdefault('LEMO_FETCH', '0')
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'opuscar'))
+    import sampler as S
+def f2m(f): return 69 + 12 * np.log2(f / 440.0)
+def key(f, vel, r, dur, bright=0.3):
+    if S: return S.note('piano', round(float(f2m(f))), dur * 0.55, vel=float(np.clip(0.18 + vel * 1.1, 0.1, 0.95)))
+    return I.pluck(f, vel, r, dur=dur, bright=bright, pos=0.12)
+def pad(freqs, dur, vel, r, att=0.4, rel=0.8):
+    if S:
+        out = None
+        for f in freqs:
+            mm = round(float(f2m(f))); x = S.note('violas' if mm < 64 else 'violins', mm, dur, vel=float(np.clip(vel * 2.2, 0.2, 0.8)), attack=att, release=rel)
+            out = x if out is None else (np.pad(out, (0, max(0, len(x) - len(out)))) + np.pad(x, (0, max(0, len(out) - len(x)))))
+        return out * 0.6
+    return I.pad(freqs, dur, vel, r, att=att, rel=rel)
 
 BACH = ['C4 E4 G4 C5 E5', 'C4 D4 A4 D5 F5', 'B3 D4 G4 D5 F5', 'C4 E4 G4 C5 E5', 'C4 E4 A4 E5 A5', 'C4 D4 F#4 A4 D5', 'B3 D4 G4 D5 G5',
         'B3 C4 E4 G4 C5', 'A3 C4 E4 G4 C5', 'D3 A3 D4 F#4 C5', 'G3 B3 D4 G4 B4', 'G3 Bb3 E4 G4 C#5', 'F3 A3 D4 A4 D5', 'F3 Ab3 D4 F4 B4',
@@ -47,7 +65,7 @@ def canon(dur, R, add, h=1.5):
     while t < dur - 4:
         k = c % 8; var = (c // 8) % 3; b, ch = CH[k]
         add(key(F(m(b)), 0.55, R, 3.5, 0.2), t, -0.2)
-        add(I.pad([F(m(x)) for x in ch.split()], h, 0.22, R, att=0.4, rel=0.8), t)
+        add(pad([F(m(x)) for x in ch.split()], h, 0.22, R, att=0.4, rel=0.8), t)
         if var < 2:
             add(key(F(m(V1[k])), 0.5, R, 3.0, 0.4), t, 0.2)
             if var == 1: add(key(F(m(V2[k])), 0.38, R, 3.0, 0.35), t, -0.05)
@@ -74,4 +92,13 @@ def music(piece, dur, seed=11):
     def add(x, t, p=0.0):
         if 0 <= t < dur - 0.05: place(buf, pan(x, p) if np.ndim(x) == 1 else x, t, 1.0)
     PIECES[piece](dur, R, add)
+    if S:   # 采样版和合成版响度对齐，philo_audio.py 里的配乐音量不用改
+        global S_
+        S_, s0 = S, None
+        try:
+            globals()['S'] = None; ref = music(piece, min(dur, 60.0), seed)
+        finally:
+            globals()['S'] = S_
+        a = np.sqrt(np.mean(ref ** 2)); b = np.sqrt(np.mean(buf[:, :ref.shape[1]] ** 2))
+        if b > 0: buf *= a / b
     return buf

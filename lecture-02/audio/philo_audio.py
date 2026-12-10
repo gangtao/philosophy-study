@@ -33,14 +33,37 @@ for i, s in enumerate(SC):
     # 环境：白天鸟叫，夜里虫鸣
     amb = G.crickets(s["t1"] - s["t0"], r_()) if night else G.bird_chirps(s["t1"] - s["t0"], r_(), density=0.22)
     add(sfx, amb, s["t0"], 0.0, dbg(-11 if night else -15))
+# 材质音效：滴墨（章节口）、毛笔扫纸（片名卡）
+def ink_drop(r, big=1.0):
+    n = ns(0.5); t = np.arange(n) / SR
+    f = 260 + 700 * np.exp(-t / 0.018)                                   # 水滴落下那一声“嘀”：音高往下掉
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.06) * 0.7
+    x += np.sin(2 * np.pi * 95 * t) * np.exp(-t / 0.09) * 0.5 * big     # 落在纸上的闷响
+    x += lp(r.standard_normal(n), 1800, 2) * np.exp(-t / 0.012) * 0.25
+    return x
+def brush(r, dur=0.45):
+    n = ns(dur); t = np.arange(n) / SR; e = np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 1.5
+    return hp(lp(r.standard_normal(n), 5200, 2), 900, 2) * e * 0.35
+import re
+CHAP = re.findall(r"chap: '([^']*)'", open(os.path.join(HERE, "..", "js", "film.js"), encoding="utf-8").read())
+assert len(CHAP) == len(SC), (len(CHAP), len(SC))
+TURN = ()   # 转折前的真静音：用户 12-10 说听着像技术故障、突然断了，不用
+quiet = []
+for i in range(1, len(SC)):
+    if CHAP[i] != CHAP[i - 1]:
+        add(sfx, ink_drop(r_()), SC[i]["t0"] - 0.68, 0.0, dbg(-3))   # 墨团落下的那一刻（engine.js 的 INK=0.7）
+        if CHAP[i] in TURN:
+            l = SC[i]["l0"]; quiet.append((ST[l - 1] + DU[l - 1] + 0.25, SC[i]["t0"] - 0.8))
 # 片名和片尾卡：一个上行的琶音
 for a, b in TL["cards"]:
     for k, d in enumerate([0, 2, 4, 5, 7]): add(music, I.glock(F(deg(d)) * 2, 0.5, r_(), dur=2.0), a + 0.25 + k * 0.14, -0.4 + 0.2 * k)
-    add(music, I.pad([F(50 + SH), F(57 + SH), F(66 + SH)], b - a, 0.2, r_()), a)
+    add(music, classical.pad([F(50 + SH), F(57 + SH), F(66 + SH)], b - a, 0.2, r_()), a)
+    add(sfx, brush(r_(), 0.5), a + 0.05, -0.3, dbg(-6))
 # 几处点题的音效
 fx = lambda x, t, db=-8, p=0.0: add(sfx, x, t, p, dbg(db))
+tymp = lambda m, v, d: classical.S.note('timpani', m, d, vel=v) if classical.S else I.timpani(F(m), v, r_(), dur=d)   # 有采样包用真定音鼓
 fx(G.water_bed(DU[0] + 0.5, r_(), 0.4), LT(0), -21)                                             # 米利都的海边
-fx(I.timpani(F(36), 0.9, r_(), dur=2.2), LT(1, 0.37), -6, -0.4); fx(G.whoosh(0.5, r_(), peak=0.6, f_lo=800, f_hi=4000), LT(1, 0.36), -10, -0.4)  # 打雷
+fx(tymp(36, 0.9, 2.2), LT(1, 0.37), -6, -0.4); fx(G.whoosh(0.5, r_(), peak=0.6, f_lo=800, f_hi=4000), LT(1, 0.36), -10, -0.4)  # 打雷
 fx(G.water_bed(DU[1] * 0.6, r_(), 0.6), LT(1, 0.4), -18, 0.4); fx(G.splash_big(r_()), LT(1, 0.7), -12, 0.4)  # 翻船
 for k in range(7): fx(G.clink(r_()), LT(5, 0.88) + k * 0.11, -12, 0.0)                          # 金币
 fx(G.whoosh(0.5, r_(), peak=0.4, f_lo=400, f_hi=2000), LT(9, 0.71), -12, -0.2); fx(G.whoosh(0.5, r_(), peak=0.4, f_lo=400, f_hi=2000), LT(9, 0.85), -12, 0.2)  # 接力棒
@@ -50,7 +73,7 @@ fx(G.push_thump(r_()), LT(13, 0.8), -8, -0.3); fx(G.splash_big(r_()), LT(13, 0.9
 fx(G.water_bed(DU[14] + 0.4, r_(), 0.7, slosh_rate=1.2), LT(14), -19)                           # 河
 for k in range(int(DU[19] * 0.7 / 0.17)): fx(G.stroll_step(r_(), 0.3), LT(19, 0.24) + k * 0.17, -16, -0.5 + k * 0.03)  # 阿基里斯在跑
 fx(G.hammer_hit(r_(), 0.5), LT(21, 0.87), -12); fx(G.hammer_hit(r_(), 0.5), LT(21, 0.97), -12)    # 积木落位
-fx(I.timpani(F(33), 0.9, r_(), dur=2.6), LT(23, 0.64), -5); fx(G.whoosh(0.9, r_(), peak=0.6, f_lo=200, f_hi=1500), LT(23, 0.64), -9)  # 火山喷
+fx(tymp(33, 0.9, 2.6), LT(23, 0.64), -5); fx(G.whoosh(0.9, r_(), peak=0.6, f_lo=200, f_hi=1500), LT(23, 0.64), -9)  # 火山喷
 fx(G.clink(r_(), bright=0.7), LT(23, 0.9), -6, -0.5)                                           # 铜鞋落地
 for k in range(9): fx(G.clink(r_(), bright=1.3), LT(28, 0.12) + k * DU[28] * 0.05, -20, R.uniform(-0.5, 0.2))  # 原子相碰
 # 配音：voice/L00.wav … 每句一个文件（tools/voice_join.py 拼好的），放在各句的起点；有配音时配乐让一让
@@ -61,7 +84,14 @@ for i in range(len(ST)):
         x, _sr = read_wav(f); add(voice, x.mean(0), ST[i]); has_voice = True
 room = make_ir(1.4, 9, pre=0.01, hf=1.6)
 music = music + 0.3 * convolve_st(music.mean(0), room); sfx = hp(sfx + 0.2 * convolve_st(sfx.mean(0), room), 40, 2)
-music = music * dbg(-19.0 - integrated(music)); sfx = sfx * dbg(-27.0 - integrated(sfx))
+def hush(n_, spans, floor=-60.0, ramp=0.25):
+    g = np.zeros(n_)
+    for a, b in spans:
+        i0, i1 = ns(a), ns(b); g[i0:i1] = 1.0
+    k = ns(ramp); g = np.clip(fftconvolve(g, np.hanning(2 * k) / k, "same"), 0, 1)
+    return dbg(floor * g)[None, :]
+H = hush(N, quiet); music = music * dbg(-19.0 - integrated(music)) * H; sfx = sfx * H
+H = hush(N, quiet); music = music * dbg(-19.0 - integrated(music)) * H; sfx = sfx * H; sfx = sfx * dbg(-27.0 - integrated(sfx))
 if has_voice:
     voice = voice * dbg(-16.0 - integrated(voice))
     env = (np.abs(voice).max(0) > 1e-3).astype(float); k = ns(0.35); env = np.clip(fftconvolve(env, np.hanning(2 * k) / k, "same"), 0, 1)

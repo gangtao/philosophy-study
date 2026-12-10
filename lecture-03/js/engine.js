@@ -29,7 +29,29 @@ export function setScript(lines, voice) {
 }
 export const LT = (i, f = 0) => E.starts[i] + E.durs[i] * f;
 
-let scene3, cam, renderer, amb, sun, labRoot, subEl, chapEl, fadeEl, cardEl, stars;
+let scene3, cam, renderer, amb, sun, labRoot, subEl, chapEl, fadeEl, cardEl, stars, inkEl, inkCx;
+// 章节口的墨晕开转场：旧场景被一团墨吞没（INK 秒），新场景从墨团中间化开露出来
+const INK = 0.7;
+function inkDraw(k, inn, seed) {   // k 0..1；inn=false 墨团长大盖住画面，inn=true 满屏墨从中间化开
+  const w = inkEl.width = innerWidth * devicePixelRatio, h = inkEl.height = innerHeight * devicePixelRatio, c = inkCx;
+  c.clearRect(0, 0, w, h); if (k <= 0 || k >= 1 && inn) return;
+  const rnd = (i) => { const x = Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453; return x - Math.floor(x); };
+  const cx = w * (0.38 + 0.24 * rnd(1)), cy = h * (0.36 + 0.24 * rnd(2)), R = Math.hypot(w, h) * 0.95;
+  const blob = (r, ph) => { c.beginPath(); for (let a = 0; a <= 64; a++) { const th = a / 64 * Math.PI * 2;
+      const q = r * (1 + 0.13 * Math.sin(3 * th + ph) + 0.07 * Math.sin(7 * th + 2 * ph + rnd(3) * 6) + 0.04 * Math.sin(13 * th + rnd(4) * 6));
+      const x = cx + q * Math.cos(th), y = cy + q * Math.sin(th) * 0.92; a ? c.lineTo(x, y) : c.moveTo(x, y); } c.closePath(); };
+  const e = k * k * (3 - 2 * k);
+  if (!inn) {   // 墨滴落下后向外洇开：几层由淡到浓，边缘发毛
+    for (let j = 0; j < 4; j++) { c.fillStyle = `rgba(38,34,30,${0.22 + 0.26 * j})`; blob(R * Math.min(1, e * (1.18 - 0.08 * j)) + 2, rnd(5) * 6 + j * 0.4); c.fill(); }
+    for (let j = 0; j < 14; j++) { const th = rnd(10 + j) * 6.283, d = R * e * (0.75 + 0.5 * rnd(30 + j)), s = h * 0.012 * (0.4 + rnd(50 + j)) * (1 - e * 0.5);
+      c.fillStyle = 'rgba(38,34,30,0.85)'; c.beginPath(); c.arc(cx + d * Math.cos(th), cy + d * Math.sin(th), s, 0, 7); c.fill(); }
+  } else {      // 满屏墨，中间一个洇开的洞越来越大，墨同时变淡
+    c.fillStyle = `rgba(38,34,30,${1 - 0.6 * e})`; c.fillRect(0, 0, w, h);
+    c.globalCompositeOperation = 'destination-out';
+    for (let j = 0; j < 4; j++) { c.fillStyle = `rgba(0,0,0,${0.3 + 0.23 * j})`; blob(R * e * (1.2 - 0.1 * j), rnd(6) * 6 + j * 0.5); c.fill(); }
+    c.globalCompositeOperation = 'source-over';
+  }
+}
 const BG = { day: [0xf3ebd8, 2.4, 0.9, 0xfff4e0], dusk: [0xf1e2c8, 2.25, 1.0, 0xffd9a8], night: [0x2c3654, 1.5, 0.75, 0xa9c0ff] };
 
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -118,11 +140,24 @@ export async function boot() {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
     stars = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xfff6d8, size: 3.2, sizeAttenuation: false, transparent: true })); stars.visible = false; scene3.add(stars);
   }
-  labRoot = document.getElementById('labs'); subEl = document.getElementById('sub'); chapEl = document.getElementById('chap'); fadeEl = document.getElementById('fade'); cardEl = document.getElementById('card');
+  labRoot = document.getElementById('labs'); subEl = document.getElementById('sub'); chapEl = document.getElementById('chap'); fadeEl = document.getElementById('fade'); inkEl = document.getElementById('ink'); inkCx = inkEl.getContext('2d'); cardEl = document.getElementById('card');
   E.scenes = E.scenes.map(({ l0, l1, def }) => { const s = new Scene({ l0, l1, ...def }); def.build(s); return s; });
   // 卡片（片名、片尾）：插在某一句后面的空档里
   for (const c of E.cards) { c.t0 = c.after < 0 ? 0 : E.lines[c.after].end - (E.lines[c.after].gap || 0) + 0.1; c.t1 = c.t0 + c.dur; }
   const T = (sc, tau) => { const i = Math.min(sc.l1, sc.l0 + Math.floor(tau)); return LT(i, Math.min(1, tau - (i - sc.l0))); }; // 场景里的 τ 换成秒
+  // 阅读时间：标签和图表至少停“字数 ÷ 4.5 + 1.5”秒（tools/readcheck.js 查）。停不够的，往后延到够为止，
+  // 但不越过场景结尾，也不延那些被同一位置的下一块字接班的（它们一换一接，延长就会叠在一起）
+  const nch = s => (s.match(/[\u3400-\u9fff]/g) || []).length + (s.match(/[A-Za-z]+/g) || []).length + (s.match(/\d+/g) || []).length;
+  for (const sc of E.scenes) {
+    const end = E.lines[sc.l1].end - 0.25, span = sc.l1 - sc.l0 + 1;
+    const items = sc.labels.map(L => ({ o: L, txt: L.d.textContent })).concat((sc.dias || []).filter(D => !D.still).map(D => ({ o: D, txt: [...D.g.querySelectorAll('text:not(.deco)')].map(e => e.textContent).join('') })));
+    for (const it of items) {
+      const L = it.o; if (L.t1 >= span || !it.txt.trim()) continue;
+      if (items.some(m => m !== it && Math.abs(m.o.t0 - L.t1) < 0.03)) continue;
+      const s0 = T(sc, L.t0), need = nch(it.txt) / 4.5 + 1.5; if (T(sc, L.t1) - s0 >= need) continue;
+      const want = Math.min(end, s0 + need); L.t1 = Math.max(L.t1, want >= end - 0.01 ? span + 1 : sc.tau(want));
+    }
+  }
   window.__info = { total: E.total, fps: E.fps, frames: Math.ceil(E.total * E.fps), starts: E.starts, durs: E.durs, lines: E.lines.map(l => l.text),
     scenes: E.scenes.map(sc => ({ l0: sc.l0, l1: sc.l1, bg: sc.bg || 'day', t0: sc.l0 === 0 ? 0 : E.starts[sc.l0] - 0.25, t1: E.lines[sc.l1].end - 0.25, pops: sc.labels.map(L => T(sc, L.t0)).concat((sc.dias || []).map(D => T(sc, D.t0))) })),
     cards: E.cards.map(c => [c.t0, c.t1]) };
@@ -141,8 +176,13 @@ function seek(t) {
     const b = BG[act.bg || 'day']; scene3.background.setHex(b[0]); amb.intensity = b[1]; sun.intensity = b[2]; sun.color.setHex(b[3]); stars.visible = act.bg === 'night';
     document.body.classList.toggle('night', act.bg === 'night');
     const last = act === E.scenes[E.scenes.length - 1];
-    fade = Math.max(1 - sst(act.t0, act.t0 + 0.3, t), last ? 0 : sst(act.t1 - 0.3, act.t1, t));
+    const si = E.scenes.indexOf(act), prev = E.scenes[si - 1], next = E.scenes[si + 1];
+    const inkIn = prev && prev.chap !== act.chap, inkOut = next && next.chap !== act.chap && !E.cards.some(c => Math.abs(c.t0 - act.t1) < 1.5);
+    fade = Math.max(inkIn ? 0 : 1 - sst(act.t0, act.t0 + 0.3, t), last || inkOut ? 0 : sst(act.t1 - 0.3, act.t1, t));
     if (act.l0 === 0) fade = Math.max(1 - sst(0, 0.4, t), sst(act.t1 - 0.3, act.t1, t));
+    if (inkIn && t < act.t0 + INK) inkDraw((t - act.t0) / INK, true, si);
+    else if (inkOut && t > act.t1 - INK) inkDraw((t - (act.t1 - INK)) / INK, false, si + 1);
+    else inkDraw(0);
     if (chapEl.dataset.h !== (act.chap || '')) { chapEl.innerHTML = chapEl.dataset.h = act.chap || ''; } chapEl.style.display = act.chap ? '' : 'none';
     fadeEl.style.background = '#' + scene3.background.getHexString();
   }

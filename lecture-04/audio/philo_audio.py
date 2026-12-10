@@ -53,13 +53,13 @@ def brush(r, dur=0.45):
 import re
 CHAP = re.findall(r"chap: '([^']*)'", open(os.path.join(HERE, "..", "js", "film.js"), encoding="utf-8").read())
 assert len(CHAP) == len(SC), (len(CHAP), len(SC))
-TURN = ("四　洞穴", "六　哲学王")          # 转折前留一段真正的静音（配乐、环境声都撤掉）
+TURN = ()   # 转折前的真静音：用户 12-10 说听着像技术故障、突然断了，不用
 quiet = []
 for i in range(1, len(SC)):
     if CHAP[i] != CHAP[i - 1]:
-        add(sfx, ink_drop(r_()), SC[i]["t0"] + 0.08, 0.0, dbg(-3))
+        add(sfx, ink_drop(r_()), SC[i]["t0"] - 0.68, 0.0, dbg(-3))   # 墨团落下的那一刻（engine.js 的 INK=0.7）
         if CHAP[i] in TURN:
-            l = SC[i]["l0"]; quiet.append((ST[l - 1] + DU[l - 1] + 0.25, SC[i]["t0"] - 0.3))
+            l = SC[i]["l0"]; quiet.append((ST[l - 1] + DU[l - 1] + 0.25, SC[i]["t0"] - 0.8))
 # 片名和片尾卡：一个上行的琶音
 for a, b in TL["cards"]:
     for k, d in enumerate([0, 2, 4, 5, 7]): add(music, I.glock(F(deg(d)) * 2, 0.5, r_(), dur=2.0), a + 0.25 + k * 0.14, -0.4 + 0.2 * k)

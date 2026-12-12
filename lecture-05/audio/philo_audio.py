@@ -86,7 +86,7 @@ fx(tymp(40, 0.5, 2.6), LT(23, 0.18), -11)                                       
 fx(G.push_thump(r_()), LT(24, 0.92), -8, 0.5)                                                # 两个球同时落地
 run(25, 0.9, [0, 2, 4, 7], -10)
 fx(tymp(36, 0.8, 3.0), LT(27, 0.3), -9, -0.3)                                                # 乱世的雷
-for k, f in enumerate((0.66, 0.74, 0.82)): fx(I.glock(F(deg(4 + k * 2)) * 2, 0.45, r_(), dur=1.4), LT(27, f), -8, -0.4 + 0.4 * k)   # 三家药房开张
+for k, f in enumerate((0.66, 0.71, 0.76)): fx(I.glock(F(deg(4 + k * 2)) * 2, 0.45, r_(), dur=1.4), LT(27, f), -8, -0.4 + 0.4 * k)   # 三家药房开张
 # 配音：voice/L00.wav … 每句一个文件（tools/voice_join.py 拼好的），放在各句的起点；有配音时配乐让一让
 VO = os.path.join(HERE, "..", "voice"); voice = np.zeros((2, N)); has_voice = False
 for i in range(len(ST)):

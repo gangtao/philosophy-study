@@ -8,7 +8,7 @@ import { T, R, BX, LN, AR, PA, CI, C, G } from './diag.js';
 // 解说稿：一句一个镜头。gap 是这一句后面多留的空档（秒）：一个故事讲完停 1.3，一章讲完停 1.9。
 const SCRIPT = [
   /* 0 */ { text: '雅典城外的学园里，来了一个十七岁的少年。这一待，就是二十年。', gap: 1.3 },
-  /* 1 */ { text: '他叫亚里士多德，是柏拉图最得意的学生，也是拆老师的台最不留情的一个。后人替他总结了一句话：吾爱吾师，吾更爱真理。', gap: 4.1 },
+  /* 1 */ { text: '他叫亚里士多德，是柏拉图最得意的学生，也是拆老师的台最不留情的一个。后人替他总结了一句话：吾爱吾师，吾更爱真理。', gap: 4.5 },
   /* 2 */ { text: '他是这样批评老师的：为了解释眼前这朵花为什么美，你在天上又立了一个“美本身”。这不算解释，只是把世界复制了一份。', gap: 1.3 },
   /* 3 */ { text: '他的办法是，把形式请回地面。橡树之所以是橡树，不靠天上的理念，靠的是它自己身上的结构。', gap: 1.3 },
   /* 4 */ { text: '每样东西都是材料加结构。同一块青铜，可以铸成雕像，也可以打成一口锅。青铜是质料，形状是形式，两样拆不开。', gap: 1.3 },
@@ -40,7 +40,7 @@ const voice = await fetch('timing.json').then(r => r.ok ? r.json() : null).catch
 // 场景里的 τ 是按“这句话说到第几个字”的比例写的；有配音时用 timing.json 里每小段的起止把它换算成秒（engine.js 的 w）
 if (voice && voice.w) SCRIPT.forEach((l, i) => { l.w = voice.w[i]; });
 setScript(SCRIPT, voice && voice.durs);
-card(1, 4.0, '<h1>亚里士多德</h1><h2>把理念拉回地面</h2><div class="seal">《思想的力量》· 第 5 讲</div>');
+card(1, 4.4, '<h1>亚里士多德</h1><h2>把理念拉回地面</h2><div class="seal">《思想的力量》· 第 5 讲</div>');
 card(27, 4.2, '<h1 style="font-size:10vh">下一讲 · 希腊化哲学</h1><h2>《思想的力量》· 第 5 讲完</h2>');
 
 // ───── 人物 ─────
@@ -205,7 +205,7 @@ scene(1, 1, {
     const ar = ari(s, [[0, -3.2, 1.4, 30, 'idle'], [0.1, -3.2, 1.4, 30, 'nod'], [0.4, -3.2, 1.4, 60, 'walk'], [0.5, 0.9, 1.0, 80, 'pull'], [0.62, -0.6, 1.2, 80, 'pull'], [0.7, -0.6, 1.2, 20, 'talk'], [0.84, -0.6, 1.2, 0, 'point']], 1.7);
     stu(s, [[0, -7.6, 1.4, 50, 'idle'], [0.56, -7.6, 1.4, 50, 'laugh'], [0.8, -7.6, 1.4, 50, 'write']], 1.3);
     s.label('亚里士多德 <i>Aristotle</i>', ar, 0.05, 0.42, 'big', 0.6);
-    s.dia(R(800, 225, 980, 130, { f: C.ink }) + T(800, 227, '吾爱吾师，吾更爱' + `<tspan fill="#f6d98a">真理</tspan>`, { s: 68, f: C.paper, halo: null }), 0.8, 9);
+    s.dia(R(800, 225, 980, 130, { f: C.ink }) + T(800, 227, '吾爱吾师，吾更爱' + `<tspan fill="#f6d98a">真理</tspan>`, { s: 68, f: C.paper, halo: null }), 0.68, 9);
   },
 });
 
@@ -416,7 +416,7 @@ scene(15, 15, {
     stu(s, [[0, 9.3, 1.0, -40, 'idle'], [0.42, 9.3, 1.0, -40, 'laugh'], [0.6, 9.3, 1.0, -40, 'point'], [0.9, 9.3, 1.0, -40, 'nod']], 1.35);
     const sl = (c, str, col) => `<tspan class="${c}" fill="${col}">${str}</tspan>`;
     const SETS = [['人', '会死', '苏格拉底'], ['猫', '爱睡觉', '小花'], ['程序员', '要改 bug', '你']];
-    s.dia(T(560, 250, '所有 ' + sl('sa', '人', C.red) + ' 都 ' + sl('sb', '会死', C.teal), { s: 56 }) + T(560, 350, sl('sx', '苏格拉底', C.blue) + ' 是 ' + sl('sa', '人', C.red), { s: 56 }) + LN(300, 412, 820, 412, { sw: 6 }) + T(560, 480, '∴ ' + sl('sx', '苏格拉底', C.blue) + ' ' + sl('sb', '会死', C.teal), { s: 56 }), 0.05, 9, { upd: (tau, t, g) => { const S = SETS[tau < 0.34 ? 0 : tau < 0.42 ? 1 : 2]; ['sa', 'sb', 'sx'].forEach((c, i) => g.querySelectorAll('.' + c).forEach(e => { if (e.textContent !== S[i]) e.textContent = S[i]; })); } });
+    s.dia(T(560, 250, '所有 ' + sl('sa', '人', C.red) + ' 都 ' + sl('sb', '会死', C.teal), { s: 56 }) + T(560, 350, sl('sx', '苏格拉底', C.blue) + ' 是 ' + sl('sa', '人', C.red), { s: 56 }) + LN(300, 412, 820, 412, { sw: 6 }) + T(560, 480, '∴ ' + sl('sx', '苏格拉底', C.blue) + ' ' + sl('sb', '会死', C.teal), { s: 56 }), 0.05, 9, { upd: (tau, t, g) => { const S = SETS[tau < 0.36 ? 0 : tau < 0.5 ? 1 : 2]; ['sa', 'sb', 'sx'].forEach((c, i) => g.querySelectorAll('.' + c).forEach(e => { if (e.textContent !== S[i]) e.textContent = S[i]; })); } });
     s.dia(R(1190, 340, 360, 290, { f: C.ink }) + T(1190, 245, '编译器', { s: 52, f: C.paper, halo: null }) + LN(1040, 290, 1340, 290, { st: C.grey, sw: 3 }) + T(1130, 350, '语法', { s: 48, f: C.paper, halo: null }) + tick(1270, 352, 1.3, '#7fd0a0') + T(1130, 430, '内容', { s: 48, f: C.grey, halo: null }) + T(1270, 430, '不管', { s: 40, f: C.grey, halo: null }), 0.6, 9);
     s.dia(T(1190, 560, '《工具论》 ' + en('Organon', 40), { s: 48 }), 0.84, 9);
   },
@@ -463,8 +463,8 @@ scene(18, 18, {
     who(s, 'guard', 1.4, [[0, 6.0, 0.6, 60, 'idle'], [0.36, 6.0, 0.6, 80, 'fight']], { robe: 0xd9643a, shield: 0 });
     s.dia(T(800, 165, '中道 ' + en('the golden mean', 42), { s: 60 }), 0.08, 9);
     s.dia(LN(260, 330, 1340, 330, { sw: 9 }) + [260, 800, 1340].map(x => LN(x, 312, x, 348, { sw: 7 })).join('') + T(260, 395, '怯懦', { s: 50, f: C.soft }) + T(1340, 395, '鲁莽', { s: 50, f: C.red }), 0.2, 9);
-    const X = tau => 800 + (-230 * sst(0.68, 0.74, tau) + 380 * sst(0.79, 0.85, tau) + 130 * sst(0.9, 0.95, tau));
-    const tagOf = tau => tau < 0.7 ? '' : tau < 0.81 ? '新兵第一仗' : tau < 0.92 ? '老将守城' : '背水一战';
+    const X = tau => 800 + (-230 * sst(0.5, 0.56, tau) + 380 * sst(0.72, 0.78, tau) + 130 * sst(0.88, 0.93, tau));
+    const tagOf = tau => tau < 0.52 ? '' : tau < 0.74 ? '新兵第一仗' : tau < 0.89 ? '老将守城' : '背水一战';
     s.dia(`<g class="mk">${PA('M0 318 l-26 -40 h52 z', { f: C.teal, sw: 4 })}${T(0, 245, '勇敢', { s: 54, f: C.teal })}<text class="tg" x="0" y="395" font-size="40" fill="${C.ink}" text-anchor="middle" dominant-baseline="central" stroke="${C.bg}" stroke-width="9"></text></g>`, 0.28, 9, { upd: (tau, t, g) => { g.querySelector('.mk').setAttribute('transform', `translate(${X(tau)} 0)`); const e = g.querySelector('.tg'), v = tagOf(tau); if (e.textContent !== v) e.textContent = v; } });
   },
 });
@@ -600,7 +600,7 @@ scene(27, 27, {
     backdrop(s, 2); s.disc(9.4, 0, 0);
     s.prop(P.cloud(), -5.6, 7.0, -4, 1.5, 0, (tau, t, o) => { o.position.y = 7.0 + Math.sin(t * 1.1) * 0.08; });
     s.prop(P.bolt(), -5.4, 3.6, -3.6, 1.1, 0, (tau, t, o) => { o.visible = tau > 0.28 && tau < 0.64 && Math.sin(t * 11) > 0.2; });
-    [[-6.0, 0xc9523c, '斯多葛'], [0, 0x2f7d70, '伊壁鸠鲁'], [6.0, 0x4f7fb0, '怀疑论']].forEach(([x, c, n], i) => { s.prop(sized(P.stall(c), 1.3), x, 0, -2.4, 1.3, 0, pop(0.66 + i * 0.08, 0.72 + i * 0.08)); s.label(n, [x, 4.2, -2.4], 0.72 + i * 0.08, 9, 'teal'); });
+    [[-6.0, 0xc9523c, '斯多葛'], [0, 0x2f7d70, '伊壁鸠鲁'], [6.0, 0x4f7fb0, '怀疑论']].forEach(([x, c, n], i) => { s.prop(sized(P.stall(c), 1.3), x, 0, -2.4, 1.3, 0, pop(0.64 + i * 0.05, 0.7 + i * 0.05)); s.label(n, [x, 4.2, -2.4], 0.68 + i * 0.05, 9, 'teal'); });
     who(s, 'folk', 1.4, [[0, -1.6, 2.4, 0, 'sigh'], [0.3, -1.6, 2.4, -60, 'crouch'], [0.66, -1.6, 2.4, 0, 'lookup'], [0.92, -1.6, 2.4, 160, 'cheer']], { robe: 0x9aa6ad });
     stu(s, [[0, 7.6, 2.8, -50, 'idle'], [0.7, 7.6, 2.8, -50, 'point']], 1.3);
     s.label('下一讲 · <b>希腊化哲学</b>', [3.2, 8.4, 0], 0.03, 9, 'ink big');

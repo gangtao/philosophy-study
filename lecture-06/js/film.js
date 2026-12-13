@@ -198,11 +198,23 @@ Object.assign(P, {
   coin: () => { const g = build(b => b.cyl(0xe6b93c, 0.22, 0.22, 0.06, 0, 0, 0, [1.57, 0, 0], 12), null); g.castShadow = false; return g; },
   scroll: () => build(b => b.cyl(0xf3eee2, 0.09, 0.09, 0.6, 0, 0, 0, [0, 0, 1.57], 8).cyl(0xb8452f, 0.1, 0.1, 0.1, 0, 0, 0, [0, 0, 1.57], 8)),
 });
+// 墓地：石碑、枯树、飘着的鬼魂
+P.tomb = (c = 0x9a968a, h = 1.5) => build(b => b.box(c, 0.95, h, 0.3, 0, h / 2, 0).cyl(c, 0.475, 0.475, 0.3, 0, h, 0, [1.571, 0, 0], 14).box(0x7a766a, 1.25, 0.16, 0.6, 0, 0.08, 0).box(0x6a665c, 0.5, 0.07, 0.04, 0, h * 0.72, 0.16).box(0x6a665c, 0.34, 0.07, 0.04, 0, h * 0.55, 0.16));
+P.dead = () => build(b => b.cyl(0x4a3a2e, 0.16, 0.3, 2.6, 0, 1.3, 0, [0, 0, 0.06], 7).cyl(0x4a3a2e, 0.07, 0.12, 1.5, 0.6, 2.7, 0, [0, 0, -0.85], 6).cyl(0x4a3a2e, 0.06, 0.1, 1.3, -0.5, 2.9, 0, [0, 0, 0.75], 6).cyl(0x4a3a2e, 0.04, 0.07, 0.8, 1.2, 3.5, 0, [0, 0, -0.2], 5).cyl(0x4a3a2e, 0.04, 0.07, 0.7, -1.05, 3.6, 0, [0, 0, 0.3], 5).cyl(0x4a3a2e, 0.05, 0.08, 0.9, 0.1, 3.0, 0, [0, 0, 0.1], 5));
+P.ghost = () => { const g = build(b => { b.sph(0xf4f7fa, 0.55, 0, 1.0, 0).cyl(0xf4f7fa, 0.55, 0.6, 0.8, 0, 0.6, 0, null, 14); for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283; b.sph(0xf4f7fa, 0.24, Math.cos(a) * 0.4, 0.2, Math.sin(a) * 0.4); } b.sph(INK, 0.09, -0.2, 1.1, 0.5, 1, 1.4, 0.6).sph(INK, 0.09, 0.2, 1.1, 0.5, 1, 1.4, 0.6).sph(INK, 0.1, 0, 0.82, 0.54, 1, 1.3, 0.5).sph(0xf4f7fa, 0.16, -0.62, 0.8, 0.1, 1.5, 0.8, 0.8).sph(0xf4f7fa, 0.16, 0.62, 0.8, 0.1, 1.5, 0.8, 0.8); }); g.material = g.material.clone(); g.material.transparent = true; g.material.opacity = 0.86; g.castShadow = false; return g; };
+function graveyard(s, v = 0) {
+  backdrop(s, v); s.disc(9.6, 0, 0);
+  for (const [x, z, k, r, h] of [[-7.4, -2.0, 1.25, 0.2, 1.5], [-5.4, -3.6, 1.1, -0.1, 1.2], [7.2, -2.4, 1.25, -0.25, 1.5], [5.2, -3.9, 1.05, 0.15, 1.2], [1.9, -4.4, 1.0, 0.05, 1.3], [-2.0, -4.2, 1.0, -0.12, 1.1]]) s.prop(P.tomb(0x9a968a, h), x, 0, z, k, r);
+  s.prop(P.dead(), -8.6, 0, -4.2, 1.5); s.prop(P.dead(), 8.9, 0, -4.6, 1.3, 2.4);
+  [[-6.2, 3.4, -2.6, 1.1, 0], [6.4, 3.0, -3.0, 1.0, 2.1], [2.8, 3.3, -5.2, 0.85, 4.0]].forEach(([x, y, z, k, ph]) => s.prop(P.ghost(), x, y, z, k, 0, (tau, t, o) => { o.position.y = y + Math.sin(t * 1.3 + ph) * 0.35; o.position.x = x + Math.sin(t * 0.7 + ph) * 0.5; o.rotation.z = Math.sin(t * 0.9 + ph) * 0.12; }));
+}
 function garden(s, v = 0) {
   backdrop(s, v); s.disc(9.6, 0, 0);
   for (const [x, z, k] of [[-7.6, -2.6, 1.5], [7.8, -2.2, 1.3], [-3.6, -4.4, 1.1], [4.2, -4.6, 1.2]]) s.prop(P.olive(k), x, 0, z);
   [[-6.6, 0.4, 0xd9643a], [-5.4, -1.2, 0xd8a634], [6.4, 0.2, 0xb87a8a], [5.6, -1.4, 0xd9643a], [-1.6, -3.4, 0xb87a8a], [1.8, -3.6, 0xd8a634]].forEach(([x, z, c]) => s.prop(P.flower(c), x, 0, z, 1.2));
 }
+// 小人头像（图表里代替圆点）：c 衣服颜色，crown 加王冠
+const HD = (x, y, r, c, crown) => PA(`M${x - r * 1.15} ${y + r * 1.95} q0 ${-r * 1.05} ${r * 1.15} ${-r * 1.05} q${r * 1.15} 0 ${r * 1.15} ${r * 1.05} z`, { f: c, sw: 3 }) + CI(x, y, r, { f: '#f3d3b0', sw: 3 }) + PA(`M${x - r} ${y - r * 0.05} a${r} ${r} 0 0 1 ${2 * r} 0 q${-r} ${-r * 0.75} ${-2 * r} 0 z`, { f: C.ink, sw: 2 }) + `<circle cx="${x - r * 0.36}" cy="${y + r * 0.3}" r="${r * 0.11}" fill="${C.ink}"/><circle cx="${x + r * 0.36}" cy="${y + r * 0.3}" r="${r * 0.11}" fill="${C.ink}"/>` + (crown ? PA(`M${x - r * 0.8} ${y - r * 0.85} l0 ${-r * 0.75} l${r * 0.4} ${r * 0.4} l${r * 0.4} ${-r * 0.55} l${r * 0.4} ${r * 0.55} l${r * 0.4} ${-r * 0.4} l0 ${r * 0.75} z`, { f: C.gold, sw: 3 }) : '');
 const rx = (title, body, c, x, y) => R(x, y, 520, 130, { f: C.paper, sw: 5, st: c }) + R(x - 185, y, 150, 130, { f: c, st: c, sw: 5 }) + T(x - 185, y + 2, title, { s: 44, f: C.paper, halo: null }) + T(x + 75, y + 2, body, { s: 54, f: c, halo: null });
 
 // ───── 一　城邦没了 ─────
@@ -254,11 +266,11 @@ scene(3, 3, {
     who(s, 'folk', 1.35, [[0, -9.3, 1.0, 40, 'cheer'], [0.4, -9.3, 1.0, 40, 'idle']], { robe: 0xd8b04a });
     who(s, 'folk', 1.35, [[0, 9.3, 1.0, -40, 'idle'], [0.5, 9.3, 1.0, -40, 'lookup'], [0.8, 9.3, 1.0, -40, 'sigh']], { robe: 0x9aa6ad });
     const pts = [...Array(8)].map((_, i) => [430 + Math.cos(i / 8 * 6.283) * 150, 420 + Math.sin(i / 8 * 6.283) * 150]);
-    s.dia(T(430, 195, '城邦', { s: 56, f: C.teal }) + pts.flatMap((p, i) => pts.slice(i + 1).map(q => LN(p[0], p[1], q[0], q[1], { st: C.grey, sw: 2 }))).join('') + pts.map((p, i) => CI(p[0], p[1], 20, { f: i === 6 ? C.red : C.teal })).join(''), 0.04, 9);
+    s.dia(T(430, 195, '城邦', { s: 56, f: C.teal }) + pts.flatMap((p, i) => pts.slice(i + 1).map(q => LN(p[0], p[1], q[0], q[1], { st: C.grey, sw: 2 }))).join('') + pts.map((p, i) => HD(p[0], p[1] - 8, 21, i === 6 ? C.red : C.teal)).join(''), 0.04, 9);
     s.dia(R(430, 420, 86, 70, { f: C.paper, sw: 5 }) + LN(405, 408, 455, 408, { sw: 6 }) + PA('M418 372 l12 -30 l22 8 l-10 30', { f: C.paper, sw: 4 }), 0.26, 9);
     const lay = [[1, 250], [3, 345], [6, 440], [10, 535]];
-    s.dia(T(1170, 195, '帝国', { s: 56, f: C.red }) + PA('M1170 228 L1425 600 L915 600 z', { f: '#e9dfc8', sw: 4 }) + lay.map(([n, y], r) => [...Array(n)].map((_, i) => CI(1170 + (i - (n - 1) / 2) * 44, y + 20, r ? 14 : 22, { f: r ? C.grey : C.gold })).join('')).join(''), 0.44, 9);
-    s.dia(CI(1170 + 2.5 * 44, 555, 16, { f: C.red }) + PA('M1340 640 L1295 575', { st: C.red, sw: 6, ar: 'red' }) + T(1370, 665, '你', { s: 50, f: C.red }), 0.78, 9);
+    s.dia(T(1170, 195, '帝国', { s: 56, f: C.red }) + PA('M1170 228 L1425 600 L915 600 z', { f: '#e9dfc8', sw: 4 }) + lay.map(([n, y], r) => [...Array(n)].map((_, i) => HD(1170 + (i - (n - 1) / 2) * 44, y + 12, r ? 15 : 24, r ? C.grey : C.gold, !r)).join('')).join(''), 0.44, 9);
+    s.dia(HD(1170 + 2.5 * 44, 547, 17, C.red) + PA('M1340 640 L1295 575', { st: C.red, sw: 6, ar: 'red' }) + T(1370, 665, '你', { s: 50, f: C.red }), 0.78, 9);
   },
 });
 // 4：问题换了：怎样才能内心安宁？三家药房开张
@@ -301,9 +313,9 @@ scene(6, 6, {
 });
 // 7：死亡无害：我在，它不在；它在，我不在
 scene(7, 7, {
-  chap: '二　花园里的药房', cam: [K(0, -4, 0.72, -4, 2.8), K(0.1, -4, 0.72, -4, 2.8), K(0.18, 0, 1, 0, 4.8), K(0.6, 0, 1, 0, 4.8), K(9, 1.5, 0.94, 1.2, 4.8)],
+  chap: '二　花园里的药房', bg: 'night', cam: [K(0, -4, 0.72, -4, 2.8), K(0.1, -4, 0.72, -4, 2.8), K(0.18, 0, 1, 0, 4.8), K(0.6, 0, 1, 0, 4.8), K(9, 1.5, 0.94, 1.2, 4.8)],
   build(s) {
-    garden(s, 2);
+    graveyard(s, 2);
     s.prop(box3(0xcfc6ae, 0.5, 2.6, 2.4), 0, 0, 1.0);
     const on = (a, b, tau) => tau >= a && tau < b;
     const eVis = tau => tau < 0.42 || on(0.62, 0.68, tau) || on(0.74, 0.8, tau) || tau >= 0.86, rVis = tau => on(0.42, 0.62, tau) || on(0.68, 0.74, tau) || on(0.8, 0.86, tau);
@@ -312,7 +324,7 @@ scene(7, 7, {
     s.prop(new THREE.Group(), 0, 0, 0, 1, 0, (tau) => { ep.o.fig.visible = eVis(tau); rp.o.fig.visible = rVis(tau); });
     s.dia(BX(420, 215, 300, 100, '我在', { f: C.teal, s: 58 }), 0.16, 9);
     s.dia(BX(1180, 215, 300, 100, '死亡在', { f: C.ink, s: 58 }), 0.44, 9);
-    s.dia(LN(590, 215, 1010, 215, { sw: 6, dash: '14 12' }) + cross(800, 215, 1.6) + T(800, 300, '永不相遇', { s: 50, f: C.red }), 0.72, 9);
+    s.dia(LN(590, 215, 1010, 215, { sw: 6, dash: '14 12', st: '#e9e2d0' }) + cross(800, 215, 1.6) + T(800, 300, '永不相遇', { s: 50, f: C.red }), 0.72, 9);
   },
 });
 // 8：药方一：减负。临终的信

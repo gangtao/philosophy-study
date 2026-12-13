@@ -68,6 +68,13 @@ for a, b in TL["cards"]:
 # 几处点题的音效
 fx = lambda x, t, db=-8, p=0.0: add(sfx, x, t, p, dbg(db))
 tymp = lambda m, v, d: classical.S.note('timpani', m, d, vel=v) if classical.S else I.timpani(F(m), v, r_(), dur=d)   # 有采样包用真定音鼓
+# 开头改过稿的句子：音效点仍按旧稿的比例写，这里换算（同 engine.js 的 re）
+RE = {11: [16, 28, 54, 66], 14: [0, 13, 44, 57], 16: [8, 16, 53, 61], 17: [0, 13, 41, 54], 19: [0, 11, 66, 77]}
+_LT = LT
+def LT(i, f=0.0):
+    if i in RE:
+        r, p, a, b = RE[i]; c = f * a; f = (c * p / r if c < r else c - r + p) / b
+    return _LT(i, f)
 run = lambda i, f, ds, db=-9, step=0.1: [fx(I.glock(F(deg(d)) * 2, 0.4, r_(), dur=1.2), LT(i, f) + k * step, db, -0.2 + 0.1 * k) for k, d in enumerate(ds)]
 fx(G.push_thump(r_()), LT(1, 0.62), -10, 0.3)                                                # 拆台：石板抽走，老师掉下一级
 for f in (0.46, 0.8, 0.86): fx(I.glock(F(deg(7)) * 2, 0.45, r_(), dur=1.4), LT(2, f), -9, 0.2)   # 天上的金色副本一个个冒出来
@@ -78,15 +85,15 @@ for f in (0.6, 0.66): fx(G.hammer_hit(r_(), 0.6), LT(7, f), -11, 0.3)           
 for k in range(3): fx(G.push_thump(r_()), LT(9, 0.64) + k * 0.9, -17, 0.3)                      # 心跳
 run(12, 0.72, [0, 1, 2, 3, 4, 5, 7], -10, 0.16)                                                # 橡子长成橡树
 for k, d in enumerate([0, 2, 4, 2, 5, 4, 7, 5]): fx(I.pluck(F(deg(d)), 0.5, r_(), dur=1.6, bright=0.5, pos=0.2), LT(16, 0.66) + k * 0.3, -9, 0.2)   # 琴师弹琴
-t0, t1 = LT(20, 0.58), LT(20, 0.96)
+t0, t1 = LT(19, 0.58), LT(19, 0.96)
 for k in range(int((t1 - t0) / 0.48)): fx(G.stroll_step(r_(), 0.4), t0 + k * 0.48, -17, -0.3 + 0.6 * k * 0.48 / (t1 - t0))   # 回廊里的脚步
-fx(G.whoosh(0.9, r_(), peak=0.45, f_lo=500, f_hi=3000), LT(21, 0.64), -12); fx(tymp(43, 0.7, 2.0), LT(21, 0.68), -8)   # 王子长成大帝
-fx(G.hammer_hit(r_(), 0.9), LT(22, 0.24), -9); fx(tymp(38, 0.8, 2.4), LT(22, 0.57), -7)        # 罪名：不敬神
-fx(tymp(40, 0.5, 2.6), LT(23, 0.18), -11)                                                    # 我不让雅典人……
-fx(G.push_thump(r_()), LT(24, 0.92), -8, 0.5)                                                # 两个球同时落地
-run(25, 0.9, [0, 2, 4, 7], -10)
-fx(tymp(36, 0.8, 3.0), LT(27, 0.3), -9, -0.3)                                                # 乱世的雷
-for k, f in enumerate((0.66, 0.71, 0.76)): fx(I.glock(F(deg(4 + k * 2)) * 2, 0.45, r_(), dur=1.4), LT(27, f), -8, -0.4 + 0.4 * k)   # 三家药房开张
+fx(G.whoosh(0.9, r_(), peak=0.45, f_lo=500, f_hi=3000), LT(20, 0.64), -12); fx(tymp(43, 0.7, 2.0), LT(20, 0.68), -8)   # 王子长成大帝
+fx(G.hammer_hit(r_(), 0.9), LT(21, 0.24), -9); fx(tymp(38, 0.8, 2.4), LT(21, 0.57), -7)        # 罪名：不敬神
+fx(tymp(40, 0.5, 2.6), LT(22, 0.18), -11)                                                    # 我不让雅典人……
+fx(G.push_thump(r_()), LT(23, 0.92), -8, 0.5)                                                # 两个球同时落地
+run(24, 0.9, [0, 2, 4, 7], -10)
+fx(tymp(36, 0.8, 3.0), LT(26, 0.3), -9, -0.3)                                                # 乱世的雷
+for k, f in enumerate((0.66, 0.71, 0.76)): fx(I.glock(F(deg(4 + k * 2)) * 2, 0.45, r_(), dur=1.4), LT(26, f), -8, -0.4 + 0.4 * k)   # 三家药房开张
 # 配音：voice/L00.wav … 每句一个文件（tools/voice_join.py 拼好的），放在各句的起点；有配音时配乐让一让
 VO = os.path.join(HERE, "..", "voice"); voice = np.zeros((2, N)); has_voice = False
 for i in range(len(ST)):

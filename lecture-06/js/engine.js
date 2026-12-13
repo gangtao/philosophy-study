@@ -79,7 +79,8 @@ class Scene {
     const D = { g, t0, t1, ...opt, draws: [...g.querySelectorAll('.draw')] }; for (const e of D.draws) { e.setAttribute('pathLength', '1'); e.style.strokeDasharray = '1 1'; }
     this.dias.push(D); return D;
   }
-  tau(t) { let tau = 0; for (let i = this.l0; i <= this.l1; i++) if (t >= E.starts[i]) tau = i - this.l0 + FR(i, t - E.starts[i]); return tau; }
+  // re: [旧前缀字数, 新前缀字数, 旧句字数, 新句字数]：句子开头改过稿的场景，里面的 τ 仍按旧稿写，这里换算
+  tau(t) { let tau = 0; for (let i = this.l0; i <= this.l1; i++) if (t >= E.starts[i]) tau = i - this.l0 + FR(i, t - E.starts[i]); if (this.re) { const [r, p, a, b] = this.re, c = tau * b; tau = (c < p ? c * r / p : c - p + r) / a; } return tau; }
   update(t) {
     const tau = this.tau(t), v = new THREE.Vector3();
     for (const a of this.actors) {
@@ -151,7 +152,7 @@ export async function boot() {
   E.scenes = E.scenes.map(({ l0, l1, def }) => { const s = new Scene({ l0, l1, ...def }); def.build(s); return s; });
   // 卡片（片名、片尾）：插在某一句后面的空档里
   for (const c of E.cards) { c.t0 = c.after < 0 ? 0 : E.lines[c.after].end - (E.lines[c.after].gap || 0) + 0.1; c.t1 = c.t0 + c.dur; }
-  const T = (sc, tau) => { const i = Math.min(sc.l1, sc.l0 + Math.floor(tau)); return LT(i, Math.min(1, tau - (i - sc.l0))); }; // 场景里的 τ 换成秒
+  const T = (sc, tau) => { if (sc.re) { const [r, p, a, b] = sc.re, c = tau * a; tau = (c < r ? c * p / r : c - r + p) / b; } const i = Math.min(sc.l1, sc.l0 + Math.floor(tau)); return LT(i, Math.min(1, tau - (i - sc.l0))); }; // 场景里的 τ 换成秒
   // 阅读时间：标签和图表至少停“字数 ÷ 4.5 + 1.5”秒（tools/readcheck.js 查）。停不够的，往后延到够为止，
   // 但不越过场景结尾，也不延那些被同一位置的下一块字接班的（它们一换一接，延长就会叠在一起）
   const nch = s => (s.match(/[\u3400-\u9fff]/g) || []).length + (s.match(/[A-Za-z]+/g) || []).length + (s.match(/\d+/g) || []).length;

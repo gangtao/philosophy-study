@@ -7,6 +7,7 @@ block = src[src.index('const SCRIPT = ['):src.index('];', src.index('const SCRIP
 texts = re.findall(r"text: '([^']*)'", block)
 SAY = {  # 读音提示：写给配音看的替换（多音字、数字）
 '《': '', '》': '', '“': '', '”': '', '托马斯·阿奎那': '托马斯阿奎那',
+'第一因凭什么': '“第一因”，凭什么',   # 不加引号会在“第一”后面断开
 }
 scenes = []
 for i, t in enumerate(texts):

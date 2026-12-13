@@ -68,6 +68,13 @@ for a, b in TL["cards"]:
 # 几处点题的音效
 fx = lambda x, t, db=-8, p=0.0: add(sfx, x, t, p, dbg(db))
 tymp = lambda m, v, d: classical.S.note('timpani', m, d, vel=v) if classical.S else I.timpani(F(m), v, r_(), dur=d)   # 有采样包用真定音鼓
+# 开头改过稿的句子：音效点仍按旧稿的比例写，这里换算（同 engine.js 的 re）
+RE = {9: [14, 39, 51, 76], 15: [18, 36, 53, 71]}
+_LT = LT
+def LT(i, f=0.0):
+    if i in RE:
+        r, p, a, b = RE[i]; c = f * a; f = (c * p / r if c < r else c - r + p) / b
+    return _LT(i, f)
 run = lambda i, f, ds, db=-9, step=0.1: [fx(I.glock(F(deg(d)) * 2, 0.4, r_(), dur=1.2), LT(i, f) + k * step, db, -0.2 + 0.1 * k) for k, d in enumerate(ds)]
 t0, t1 = LT(0, 0.02), LT(0, 0.9)
 for k in range(int((t1 - t0) / 0.17)): fx(G.stroll_step(r_(), 0.2), t0 + k * 0.17, -19 + 7 * k * 0.17 / (t1 - t0), 0.7 - 1.2 * k * 0.17 / (t1 - t0))   # 马蹄由远到近
@@ -81,17 +88,17 @@ fx(tymp(36, 0.8, 3.0), LT(9, 0.4), -8, -0.4); fx(G.splash_big(r_()), LT(9, 0.47)
 t0, t1 = LT(9, 0.57), LT(9, 0.74)
 for k in range(int((t1 - t0) / 0.42)): fx(G.stroll_step(r_(), 0.4), t0 + k * 0.42, -17, -0.5 + 0.6 * k * 0.42 / (t1 - t0))   # 上岸走进集市
 run(9, 0.92, [0, 2, 4, 7], -10)
-run(11, 0.3, [4, 7], -10); run(11, 0.62, [2, 0], -10)                                        # 分成两堆
-for k in range(3): fx(G.clink(r_()), LT(12, 0.06) + k * 0.16, -12, 0.3)                       # 钱没了
-run(12, 0.84, [0, 4, 7], -10)
-run(14, 0.1, [0, 2, 4], -10)                                                                 # 药方二
-fx(G.push_thump(r_()), LT(15, 0.4), -8); [fx(G.push_thump(r_()), LT(15, 0.46) + k * 0.4, -13) for k in range(3)]   # 摔了一跤，捶地
-run(17, 0.16, [7], -9); run(17, 0.3, [1], -9)                                                # 甜、苦
-run(18, 0.12, [0, 2, 4], -10); run(18, 0.86, [4, 7, 9], -10, 0.2)                            # 药方三；安宁跟来
-for k in range(4): fx(I.glock(F(deg(9)) * 2, 0.5, r_(), dur=0.5), LT(20, 0.3) + k * 0.28, -11, 0.2)   # 报警
-run(22, 0.3, [0], -9); run(22, 0.36, [2], -9); run(22, 0.5, [4], -9)                        # 三张药方
-run(23, 0.3, [0, 2], -10); run(23, 0.55, [2, 4], -10); run(23, 0.82, [4, 7], -10)
-fx(tymp(38, 0.4, 2.6), LT(25, 0.4), -12)                                                     # 中世纪的钟声前奏
+run(10, 0.3, [4, 7], -10); run(10, 0.62, [2, 0], -10)                                        # 分成两堆
+for k in range(3): fx(G.clink(r_()), LT(11, 0.06) + k * 0.16, -12, 0.3)                       # 钱没了
+run(11, 0.84, [0, 4, 7], -10)
+run(13, 0.1, [0, 2, 4], -10)                                                                 # 药方二
+fx(G.push_thump(r_()), LT(14, 0.4), -8); [fx(G.push_thump(r_()), LT(14, 0.46) + k * 0.4, -13) for k in range(3)]   # 摔了一跤，捶地
+run(16, 0.16, [7], -9); run(16, 0.3, [1], -9)                                                # 甜、苦
+run(17, 0.12, [0, 2, 4], -10); run(17, 0.86, [4, 7, 9], -10, 0.2)                            # 药方三；安宁跟来
+for k in range(4): fx(I.glock(F(deg(9)) * 2, 0.5, r_(), dur=0.5), LT(19, 0.3) + k * 0.28, -11, 0.2)   # 报警
+run(21, 0.3, [0], -9); run(21, 0.36, [2], -9); run(21, 0.5, [4], -9)                        # 三张药方
+run(22, 0.3, [0, 2], -10); run(22, 0.55, [2, 4], -10); run(22, 0.82, [4, 7], -10)
+fx(tymp(38, 0.4, 2.6), LT(24, 0.4), -12)                                                     # 中世纪的钟声前奏
 # 配音：voice/L00.wav … 每句一个文件（tools/voice_join.py 拼好的），放在各句的起点；有配音时配乐让一让
 VO = os.path.join(HERE, "..", "voice"); voice = np.zeros((2, N)); has_voice = False
 for i in range(len(ST)):

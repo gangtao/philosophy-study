@@ -123,7 +123,7 @@ class Scene {
     apply(cam, S); S.vig = li.vig; lightUp(li, S.l, sh.sun || this.sun);
     if (this.after) this.after(tau, t, S, q);
     for (const L of this.labels) {
-      const on = sst(L.t0, L.t0 + 0.07, tau) * (1 - sst(L.t1 - 0.05, L.t1, tau));
+      const on = sst(L.t0, L.t0 + (L.fi || 0.07), tau) * (1 - sst(L.t1 - 0.05, L.t1, tau));
       if (on < 0.01) { L.d.style.display = 'none'; continue; }
       let p = L.at; if (typeof p === 'function') p = p(tau, t); else if (p && p.o) { const f = p.o.fig; p = [f.position.x, f.position.y + 1.95 * f.scale.x + L.dy, f.position.z]; }
       if (L.text) L.d.innerHTML = L.text(tau, t);
@@ -135,7 +135,7 @@ class Scene {
     if (this.svg) {
       this.svg.style.display = '';
       for (const D of this.dias) {
-        const on = sst(D.t0, D.t0 + 0.07, tau) * (1 - sst(D.t1 - 0.05, D.t1, tau));
+        const on = sst(D.t0, D.t0 + (D.fi || 0.07), tau) * (1 - sst(D.t1 - 0.05, D.t1, tau));
         D.g.style.display = on < 0.01 ? 'none' : ''; if (on < 0.01) continue;
         D.g.style.opacity = on; if (!D.still) D.g.setAttribute('transform', `translate(0 ${(1 - on) * 14})`);
         if (D.draws.length) { const k = 1 - sst(D.t0, D.t0 + (D.draw || 0.15), tau); for (const e of D.draws) e.style.strokeDashoffset = k; }
@@ -196,7 +196,7 @@ export async function boot() {
       // 先往后延，再往前提，都不越过它所在的那一镜
       const s0 = T(sc, L.t0 + 0.035), h = sc.shots.find(h => s0 < h.tb - 0.05) || sc.shots.at(-1), hb = L.t1 >= span ? end : Math.max(h.tb, T(sc, Math.min(span, L.t1)));
       if (!next && L.t1 < span) { const want = s0 + need + 0.3; L.t1 = Math.max(L.t1, want >= end - 0.01 ? span + 1 : Math.min(sc.tau(want), sc.tau(hb - 0.01))); }
-      const lack = need - seen(); if (lack > 0) L.t0 = Math.min(L.t0, Math.max(sc.tau(Math.max(h.ta, sc.t0s + 0.26)) - (items.some(m => m !== it && m.o.g && L.g && m.o.t0 < L.t0 && m.o.t1 > sc.tau(h.ta) - 0.03) ? 0 : 0.03), sc.tau(Math.max(E.starts[sc.l0], T(sc, L.t0) - lack - 0.05))));
+const lack = need - seen(); if (lack > 0) { const ta = sc.tau(Math.max(h.ta, sc.t0s + 0.26)), w = sc.tau(Math.max(E.starts[sc.l0], T(sc, L.t0) - lack - 0.05)); if (w < ta + 0.02) { L.t0 = Math.min(L.t0, ta); L.fi = 0.025; } else L.t0 = Math.min(L.t0, w); }   // 顶到换镜头的那一刻：跟着新镜头一起亮，不提前压在上一镜上
     }
   }
   window.__info = { total: E.total, fps: E.fps, frames: Math.ceil(E.total * E.fps), starts: E.starts, durs: E.durs, lines: E.lines.map(l => l.text), warps: E.lines.map(l => l.w || null),

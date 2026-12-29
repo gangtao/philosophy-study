@@ -175,7 +175,7 @@ export async function boot() {
   labRoot = document.getElementById('labs'); subEl = document.getElementById('sub'); chapEl = document.getElementById('chap'); fadeEl = document.getElementById('fade'); inkEl = document.getElementById('ink'); inkCx = inkEl.getContext('2d'); cardEl = document.getElementById('card');
   E.scenes = E.scenes.map(({ l0, l1, def }) => { const s = new Scene({ l0, l1, ...def }); const got = def.build(s); if (got) s.shots = got; s.t0s = l0 === 0 ? 0 : E.starts[l0] - 0.25; return s; });
   // 卡片（片名、片尾）：插在某一句后面的空档里
-  for (const c of E.cards) { c.t0 = c.after < 0 ? 0 : E.lines[c.after].end - (E.lines[c.after].gap || 0) + 0.1; c.t1 = c.t0 + c.dur; }
+  for (const c of E.cards) { c.t0 = c.after < 0 ? 0 : E.lines[c.after].end - (E.lines[c.after].gap || 0) + 0.1; c.t1 = c.t0 + c.dur; if (c.t1 > E.total - 2.5) c.t1 = E.total + 9; }   // 片尾卡停到最后一帧，不再淡回场景
   const T = (sc, tau) => { const i = Math.min(sc.l1, sc.l0 + Math.floor(tau)); return LT(i, Math.min(1, tau - (i - sc.l0))); }; // 场景里的 τ 换成秒
   // 阅读时间：标签和图表至少停“字数 ÷ 4.5 + 1.5”秒（tools/readcheck.js 查）。停不够的，往后延到够为止，
   // 但不越过场景结尾，也不延那些被同一位置的下一块字接班的（它们一换一接，延长就会叠在一起）

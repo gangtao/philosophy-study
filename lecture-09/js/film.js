@@ -646,7 +646,7 @@ scene(25, 25, { chap: C5, lit: 'gold', build(s) {
   s.prop(build(b => { for (let i = 0; i < 3; i++) b.box(i % 2 ? 0x9a8868 : 0xb8a684, 2.0 - i * 0.2, 1.0, 1.6, 0, 0.5 + i * 1.0, 0); }), 5.4, FY, -2.4);
   const La = light(s, 0xffb860, 70, -1.2, FY + 3.4, 0.4), Lb = light(s, 0xffc880, 60, 0, -5, 1); void Lb; s.prop(P.lantern(), -1.5, FY + 2.5, -1.2, 1.5, 0, (tau, t, o) => { o.rotation.z = Math.sin(t * 1.6) * 0.12; o.position.x = lerp(-3.6, -1.5, sst(0, 0.42, tau)); La.position.x = o.position.x; La.intensity = 66 + Math.sin(t * 13) * 5; }); const hl = halo(1.8, 0xffb050, 0.7); s.prop(hl, -1.5, FY + 2.9, -1.1, 1, 0, (tau, t, o) => { o.position.x = lerp(-3.6, -1.5, sst(0, 0.42, tau)); }); 
   spi(s, [[0, -3.0, -1.4, 0, 'lookup', { m: 'calm' }], [0.12, -3.0, -1.4, 0, 'idle', { m: 'up', gy: -0.8 }]], 1.5); lei(s, [[0, 3.0, -1.4, 0, 'lookup', { m: 'calm' }], [0.12, 3.0, -1.4, 0, 'idle', { m: 'up', gy: -0.8 }]], 1.5);
-  s.label('Locke', [-3.0, FY + 3.6, -2.2], 0.3, 9, 'plain'); s.label('Berkeley', [0.0, FY + 3.9, -1.6], 0.34, 9, 'plain'); s.label('Hume', [3.2, FY + 3.7, -2.2], 0.38, 9, 'plain'); s.label('咚！', [0, 2.9, -1.4], 0.02, 0.17, 'say');
+  s.label('Locke', [-3.75, FY + 3.6, -2.2], 0.3, 9, 'plain'); s.label('Berkeley', [0.0, FY + 3.9, -1.6], 0.34, 9, 'plain'); s.label('Hume', [3.2, FY + 3.7, -2.2], 0.38, 9, 'plain'); s.label('咚！', [0, 2.9, -1.4], 0.02, 0.17, 'say');
   s.sfx = { knock: [0.08, 0.42] };
   return [
     // 从楼顶一路降下来，穿过地面

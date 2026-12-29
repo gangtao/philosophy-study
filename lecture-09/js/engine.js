@@ -196,7 +196,7 @@ export async function boot() {
       // 先往后延，再往前提，都不越过它所在的那一镜
       const s0 = T(sc, L.t0 + 0.035), h = sc.shots.find(h => s0 < h.tb - 0.05) || sc.shots.at(-1), hb = L.t1 >= span ? end : Math.max(h.tb, T(sc, Math.min(span, L.t1)));
       if (!next && L.t1 < span) { const want = s0 + need + 0.3; L.t1 = Math.max(L.t1, want >= end - 0.01 ? span + 1 : Math.min(sc.tau(want), sc.tau(hb - 0.01))); }
-      const lack = need - seen(); if (lack > 0) L.t0 = Math.min(L.t0, Math.max(sc.tau(Math.max(h.ta, sc.t0s + 0.26)) - 0.03, sc.tau(Math.max(E.starts[sc.l0], T(sc, L.t0) - lack - 0.05))));
+      const lack = need - seen(); if (lack > 0) L.t0 = Math.min(L.t0, Math.max(sc.tau(Math.max(h.ta, sc.t0s + 0.26)) - (items.some(m => m !== it && m.o.g && L.g && m.o.t0 < L.t0 && m.o.t1 > sc.tau(h.ta) - 0.03) ? 0 : 0.03), sc.tau(Math.max(E.starts[sc.l0], T(sc, L.t0) - lack - 0.05))));
     }
   }
   window.__info = { total: E.total, fps: E.fps, frames: Math.ceil(E.total * E.fps), starts: E.starts, durs: E.durs, lines: E.lines.map(l => l.text), warps: E.lines.map(l => l.w || null),

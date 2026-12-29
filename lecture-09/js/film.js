@@ -64,7 +64,7 @@ scene(0, 0, { chap: C1, lit: 'candle', build(s) {
   const rab = who(s, 'rabbi', 1.6, [[0, 0, -6.6, 0, 'talk', { y: 0.6, m: 'angry' }], [0.44, 0, -6.6, 0, 'point', { y: 0.6, m: 'angry' }]]);
   for (let i = 0; i < 12; i++) { const sx = i % 2 ? 1 : -1, z = -3.6 + Math.floor(i / 2) * 1.55, x = sx * (2.7 + (i % 3) * 0.55); who(s, 'elder', 1.35 + (i % 4) * 0.06, [[0, x, z, -sx * 60, 'idle', {}], [0.46 + i * 0.012, x, z, -sx * 90, 'idle'], [0.74 + (i % 4) * 0.02, x, z, sx * 90, 'idle']], i % 3 === 0 ? { beard: 'longw' } : i % 3 === 1 ? { beard: null } : {}); }
   const sp = spi(s, [[0, 0, 0.6, 180, 'idle', { m: 'sad' }], [0.70, 0, 0.6, 180, 'idle', { m: 'sad' }], [0.74, 0, 0.6, 360, 'walk'], [1.0, 0, 8.4, 360, 'walk'], [1.4, 0, 13, 360, 'walk']], 1.45);
-  shaft(s, 0, 5, 0.6, 0.5, 1.9, 10, 0, 0, 0.34, 0xa9bce8);
+  { const sh = shaft(s, 0, 5, 0.6, 0.5, 1.9, 10, 0, 0, 0.34, 0xa9bce8); s.props.push({ obj: sh, upd: (tau) => { sh.material.uniforms.o.value = tau < 0.715 ? 0.34 : 0.1; } }); }
   // 大门：外面是白天
   wall(s, 10, 13, -6.6, 12.5, 0, 0x84745e); wall(s, 10, 13, 6.6, 12.5, 0, 0x84745e); s.prop(build(b => b.box(0x84745e, 3.4, 6, 0.3, 0, 0, 0)), 0, 10, 12.5);
   const sky = new THREE.Mesh(new THREE.PlaneGeometry(9, 12), basic(0xfff3d8, { fog: false })); sky.position.set(0, 5, 14.5); sky.rotation.y = Math.PI; s.g.add(sky);

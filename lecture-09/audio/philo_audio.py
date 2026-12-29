@@ -24,21 +24,25 @@ music, sfx = np.zeros((2, N)), np.zeros((2, N))
 def add(buf, x, t, p=0.0, g=1.0):
     if 0 <= t < DUR - 0.05: place(buf, pan(x, p) if np.ndim(x) == 1 else x, t, g)
 
-# 配乐：公版西方古典曲子，按乐谱程序合成（classical.py），每讲一首。这一讲：巴赫《耶稣，世人仰望的喜悦》（BWV 147）
+# 配乐：公版西方古典曲子，按乐谱程序合成（classical.py），每讲一首。这一讲：巴赫《G 大调第一号无伴奏大提琴组曲》前奏曲（BWV 1007）
 import classical
-PIECE, SH = "jesu", -7
+PIECE, SH = "suite", -7
 PENTA = [62 + SH, 64 + SH, 66 + SH, 69 + SH, 71 + SH]   # 钟琴点缀用的五个音，跟着曲子的调走
 deg = lambda d: PENTA[d % 5] + 12 * (d // 5)
 Q = 0.62
 music += classical.music(PIECE, DUR)[:, :N]
 for i, s in enumerate(SC):
-    night = s.get("bg") in ("night", "cave"); cave = s.get("bg") == "cave"
+    bg = s.get("bg"); night = bg in ("night", "candle"); void = bg == "void"
     # 标签冒出来：一声很轻的钟琴
     for j, t in enumerate(sorted(s["pops"])):
         add(sfx, I.glock(F(deg(5 + (j * 2) % 6)) * 2, 0.32, r_(), dur=0.9), t + 0.02, R.uniform(-0.4, 0.4))
-    # 环境：白天鸟叫，夜里虫鸣
-    amb = G.crickets(s["t1"] - s["t0"], r_()) if night else G.bird_chirps(s["t1"] - s["t0"], r_(), density=0.22)
-    add(sfx, amb, s["t0"], 0.0, dbg(-30 if cave else -11 if night else -15))
+    # 环境：白天鸟叫，夜里虫鸣，海边水声；虚空和风暴另配
+    L = s["t1"] - s["t0"]
+    if s["l0"] == 5: add(sfx, G.water_bed(L, r_(), close=0.6), s["t0"], 0.0, dbg(-12))
+    elif s["l0"] == 15: add(sfx, lp(r_().standard_normal(ns(L)), 420, 2) * 0.5, s["t0"], 0.0, dbg(-20))   # 机房的风扇
+    elif void or bg == "storm": add(sfx, G.breeze(L, r_()), s["t0"], 0.0, dbg(-20))
+    elif night: add(sfx, G.crickets(L, r_()), s["t0"], 0.0, dbg(-16))
+    elif bg in ("day", "gold"): add(sfx, G.bird_chirps(L, r_(), density=0.2), s["t0"], 0.0, dbg(-16))
 # 材质音效：滴墨（章节口）、毛笔扫纸（片名卡）
 def ink_drop(r, big=1.0):
     n = ns(0.5); t = np.arange(n) / SR
@@ -50,9 +54,7 @@ def ink_drop(r, big=1.0):
 def brush(r, dur=0.45):
     n = ns(dur); t = np.arange(n) / SR; e = np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 1.5
     return hp(lp(r.standard_normal(n), 5200, 2), 900, 2) * e * 0.35
-import re
-CHAP = re.findall(r"chap: '([^']*)'", open(os.path.join(HERE, "..", "js", "film.js"), encoding="utf-8").read())
-assert len(CHAP) == len(SC), (len(CHAP), len(SC))
+CHAP = [s["chap"] for s in SC]
 TURN = ()   # 转折前的真静音：用户 12-10 说听着像技术故障、突然断了，不用
 quiet = []
 for i in range(1, len(SC)):
@@ -71,33 +73,64 @@ tymp = lambda m, v, d: classical.S.note('timpani', m, d, vel=v) if classical.S e
 run = lambda i, f, ds, db=-9, step=0.1: [fx(I.glock(F(deg(d)) * 2, 0.4, r_(), dur=1.2), LT(i, f) + k * step, db, -0.2 + 0.1 * k) for k, d in enumerate(ds)]
 W_ = lambda i, f, db=-13, p=0.0: fx(G.whoosh(0.8, r_(), peak=0.4, f_lo=500, f_hi=3200), LT(i, f), db, p)
 TH = lambda i, f, db=-10, p=0.0: fx(G.push_thump(r_()), LT(i, f), db, p)
-fx(G.clink(r_(), 2200), LT(0, 0.66), -11, 0.3); fx(tymp(38, 0.5, 2.6), LT(0, 0.9), -11)        # 拔剑；对手亮相
-for k in range(3): TH(1, 0.5 + k * 0.07, -11, 0.3)                                              # 拆大厦
-run(1, 0.86, [0, 2, 4], -10)
-TH(2, 0.5, -11); fx(G.creak(1.2, r_()), LT(2, 0.8), -12, 0.4)                                   # 打叉；房子歪了
-run(3, 0.45, [0, 4], -10); run(3, 0.7, [0, 2, 4, 7], -10)                                       # 点；曲线
-run(4, 0.6, [0], -9); run(4, 0.75, [2], -9); run(4, 0.9, [4], -9)                               # 公理 推理 全部知识
-fx(G.clink(r_(), 1400), LT(5, 0.35), -11, -0.2); run(5, 0.62, [0, 4], -10)                      # 关卡；零信任
-W_(6, 0.03); run(6, 0.3, [2, 0], -10)                                                           # 第一刀
-run(7, 0.2, [0, 2], -10); run(7, 0.8, [2, 0], -10)
-W_(8, 0.03); fx(classical.pad([F(57 + SH), F(64 + SH), F(69 + SH)], 5.0, 0.3, r_()), LT(8, 0.4), -12)   # 第二刀；梦
-W_(9, 0.03, -11); fx(tymp(36, 0.6, 3.0), LT(9, 0.45), -10, 0.3); run(9, 0.85, [9, 7, 4, 2, 0], -12, 0.07)   # 第三刀；恶魔；模拟
-TH(10, 0.08, -11); run(10, 0.45, [0, 4, 7], -9, 0.14)                                           # 拆光；拆不掉的那一块
-fx(tymp(38, 0.6, 2.8), LT(11, 0.02), -10); run(11, 0.82, [0, 2, 4, 7], -10)                     # 我思故我在；走出学院
-run(12, 0.2, [0, 4], -10); fx(G.clink(r_(), 1800), LT(12, 0.72), -11, 0.2)                      # 可信内核
-run(13, 0.3, [4, 2], -10); run(13, 0.5, [2, 0], -10); run(13, 0.8, [0], -10)                    # 三个不保证
-run(14, 0.3, [0, 2], -10); W_(14, 0.5, -14, 0.3)
-run(15, 0.15, [0], -9); run(15, 0.45, [2], -9); TH(15, 0.6, -11, 0.2); run(15, 0.9, [4, 2], -10)   # 两层；断电
-run(16, 0.4, [0, 4], -10); TH(16, 0.62, -11, 0.2); TH(16, 0.76, -11, 0.2)                       # 规矩；积木请回来
-W_(17, 0.1, -13, 0.3); fx(classical.pad([F(62 + SH), F(66 + SH), F(69 + SH)], 5.0, 0.3, r_()), LT(17, 0.4), -11)   # 恶魔；那道光
-run(18, 0.3, [0, 2], -10); run(18, 0.55, [2, 0], -10); fx(tymp(40, 0.5, 2.4), LT(18, 0.8), -11)   # 证明 担保；循环
-run(19, 0.2, [0, 0], -10, 0.25); run(19, 0.55, [4, 0], -10); run(19, 0.85, [2], -10)
-run(20, 0.3, [7, 9], -10); fx(G.hammer_hit(r_(), 0.5), LT(20, 0.6), -12, 0.3); fx(tymp(40, 0.5, 2.4), LT(20, 0.9), -11)   # 心灵；机器；二元论
-run(21, 0.2, [0, 4], -10); W_(21, 0.75, -13)                                                    # 穿过去了
-run(22, 0.12, [4], -10); TH(22, 0.4, -11); fx(G.clink(r_(), 1400), LT(22, 0.8), -11, 0.2)       # 松果腺；搬家；接口
-run(23, 0.3, [0, 2, 4], -11, 0.3); fx(tymp(36, 0.4, 3.0), LT(23, 0.62), -12)                    # 转手；博物馆
-run(24, 0.3, [0, 2, 4], -10, 0.14); run(24, 0.7, [4, 7, 9], -9, 0.14)                           # 转向
-run(25, 0.3, [0, 4], -10); run(25, 0.7, [0, 1, 0, 1], -11, 0.12)                                # 下一讲
+def click(r, f=900, big=1.0):   # 一声木头响：骨牌、翻牌、敲门都用它，音高和分量不同
+    n = ns(0.16); t = np.arange(n) / SR
+    return (np.sin(2 * np.pi * f * t) * np.exp(-t / 0.018) + 0.6 * np.sin(2 * np.pi * f * 2.3 * t) * np.exp(-t / 0.009) + 0.4 * lp(r.standard_normal(n), 4000, 2) * np.exp(-t / 0.006)) * 0.5 * big + big * 0.35 * np.sin(2 * np.pi * f * 0.28 * t) * np.exp(-t / 0.04) * (big > 1)
+def puff(r):   # 烛火被吹灭
+    n = ns(0.45); t = np.arange(n) / SR; return lp(hp(r.standard_normal(n), 300, 2), 2400, 2) * np.exp(-t / 0.1) * np.clip(t / 0.02, 0, 1) * 0.5
+def rumble(r, dur):
+    n = ns(dur); t = np.arange(n) / SR; x = lp(r.standard_normal(n), 90, 4); x /= np.abs(x).max(); return x * np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 0.6 * (0.75 + 0.25 * np.sin(2 * np.pi * 7 * t))
+def bell(m_, v=0.5, d=3.0):   # 钟：几个不成整数倍的泛音，各自衰减
+    n = ns(d); t = np.arange(n) / SR; f = F(m_)
+    return v * 0.5 * np.clip(t / 0.003, 0, 1) * sum(a * np.sin(2 * np.pi * f * k * t) * np.exp(-t / (d * q)) for k, a, q in ((0.5, 0.5, 0.5), (1, 1, 0.38), (1.19, 0.5, 0.3), (1.5, 0.35, 0.25), (2, 0.6, 0.2), (2.74, 0.3, 0.12), (4.1, 0.2, 0.06)))
+span = lambda i, a, b: LT(i, b) - LT(i, a)
+for f in (0.13, 0.24, 0.33, 0.42): fx(puff(r_()), LT(0, f), -3, -0.2)                          # 蜡烛一支支灭
+fx(tymp(38, 0.5, 3.0), LT(0, 0.45), -11); fx(G.creak(1.4, r_()), LT(0, 0.72), -11)              # 吊顶俯拍；大门打开
+run(1, 0.86, [0, 2, 4, 7], -10)                                                                 # 亮相
+fx(tymp(36, 0.45, 2.4), LT(2, 0.02), -12); W_(2, 0.13, -9); fx(G.push_thump(r_()), LT(2, 0.165), -8)   # 影子；一刀
+fx(classical.pad([F(55), F(62), F(67)], 4.0, 0.3, r_()), LT(2, 0.34), -13); run(2, 0.9, [4, 2, 0], -12, 0.16)
+fx(G.creak(1.0, r_()), LT(3, 0.33), -9); TH(3, 0.345, -8); fx(G.stick_slip(0.8, 60, r_()), LT(3, 0.78), -20)   # 劈开；缝线绷紧
+W_(4, 0.46, -11); TH(4, 0.565, -6); fx(tymp(43, 0.55, 3.0), LT(4, 0.565), -9); fx(classical.pad([F(55), F(62), F(67), F(71)], 5.0, 0.35, r_()), LT(4, 0.66), -10)   # 合成一个；太阳
+run(5, 0.62, [4, 7], -11); run(5, 0.86, [2, 4], -11)
+for k in range(5): fx(click(r_(), 1500, 0.6), LT(6, 0.03 + k * 0.05), -16, -0.4 + 0.2 * (k % 2) * 4)   # 两边记账
+run(6, 0.3, [2, 0], -9, 0.18); W_(6, 0.485, -14); fx(I.brush(0.4, r_(), 1.0, swish=True), LT(6, 0.55), -4)
+W_(7, 0.16, -8); fx(G.breeze(3.0, r_()), LT(7, 0.22), -10); run(7, 0.52, [0, 1, 2, 3, 4, 5, 6, 7], -13, 0.09); TH(7, 0.832, -6)   # 扔；飞；线早画好；落地
+for f in (0.2, 0.31, 0.4): fx(I.brush(0.4, r_(), 0.7, swish=True), LT(8, f), 0)               # 三个粉笔圈
+for k, f in enumerate((0.17, 0.32, 0.48)): TH(9, f + 0.02, -11, -0.3 + 0.3 * k); run(9, f + 0.02, [k * 2], -10)   # 三块牌子
+fx(tymp(43, 0.4, 2.4), LT(9, 0.78), -13)
+for k in range(5): fx(click(r_(), 260, 1.3), LT(10, 0.28) + k * 0.36, -14)                      # 上楼梯
+run(10, 0.68, [0, 4, 7], -10, 0.12)
+run(11, 0.12, [0, 2, 4, 7], -11, 0.14); fx(G.clink(r_(), 1500), LT(11, 0.5), -12, 0.3); fx(G.clink(r_(), 1200), LT(11, 0.56), -12, -0.3)
+for k in range(8): fx(click(r_(), 700, 0.7), LT(11, 0.68) + k * 0.31, -17)                      # 推理机的齿轮
+for k in range(14): fx(click(r_(), 1000 + 40 * (k % 3), 0.8), LT(12, 0.235 * k / 14), -15, -0.3 + 0.045 * k)   # 翻牌数数
+fx(I.brush(0.5, r_(), 1.2, swish=True), LT(12, 0.29), -2); run(12, 0.82, [4, 7, 9], -9, 0.11)   # 长卷滚开；认出二进制
+for k in range(7): fx(click(r_(), 600, 0.7), LT(13, 0.02) + k * 0.4, -17)
+W_(13, 0.56, -12); fx(classical.pad([F(55), F(59), F(62), F(67), F(74)], 5.0, 0.35, r_()), LT(13, 0.58), -9); run(13, 0.6, [0, 2, 4, 5, 7, 9, 10, 12], -12, 0.2)   # 拉远
+for f in (0.03, 0.05, 0.10, 0.12): fx(click(r_(), 230, 1.6), LT(14, f), -9, -0.2)               # 敲墙，隔壁听不见
+for k in range(6): run(14, 0.36 + k * 0.038, [k], -13)                                          # 一人一卷剧本
+for k in range(int(span(14, 0.605, 0.9) / 0.62)): fx(click(r_(), 1300 if k % 2 else 1000, 0.7), LT(14, 0.605) + k * 0.62, -13, -0.4 if LT(14, 0.605) + k * 0.62 < LT(14, 0.69) else 0.4)   # 钟摆
+for k in range(3): fx(bell(67, 0.5, 3.0), LT(14, 0.9) + k * 0.7, -9, -0.5); fx(bell(67, 0.5, 3.0), LT(14, 0.9) + k * 0.7, -9, 0.5)   # 同时敲响
+fx(G.wood_crack(r_()), LT(15, 0.745), -12); TH(15, 0.83, -12, -0.4); TH(15, 0.83, -12, 0.4)     # 拔线；两份协议
+for k in range(18): fx(I.musicbox(F([79, 83, 86, 83, 81, 86, 90, 86, 83, 79, 86, 83, 81, 78, 74, 78, 79, 79][k]), 0.45, r_()), LT(16, 0.64) + k * 0.24, -11, -0.2 + 0.4 * (k % 2))   # 八音盒
+fx(tymp(33, 0.6, 3.4), LT(17, 0.1), -8); fx(rumble(r_(), 3.0), LT(17, 0.08), -14)               # 妖抬起头
+t0_, t1_ = LT(17, 0.44), LT(17, 1.0) + 0.4
+for k in range(int((t1_ - t0_) / 0.085)): fx(click(r_(), 1150 + 90 * R.uniform(-1, 1), 0.8), t0_ + k * 0.085, -17, -0.7 + 1.4 * k * 0.085 / (t1_ - t0_))   # 骨牌
+W_(18, 0.02, -12); W_(18, 0.2, -12); fx(tymp(38, 0.45, 3.0), LT(18, 0.38), -11)                 # 往回飞；停在第一块前
+fx(classical.pad([F(50), F(57), F(62), F(66)], 5.0, 0.32, r_()), LT(18, 0.74), -10)             # 空椅子
+fx(G.creak(1.4, r_()), LT(19, 0.63), -11); fx(tymp(36, 0.45, 3.4), LT(19, 0.84), -10)           # 提线
+for k in range(7): fx(G.stroll_step(r_()), LT(20, 0.04) + k * 0.34, -18, -0.5 + 0.15 * k)
+run(20, 0.34, [9, 7], -12, 0.12)
+for f in (0.56, 0.62, 0.68): fx(np.sin(2 * np.pi * 880 * np.arange(ns(0.16)) / SR) * np.hanning(ns(0.16)) * 0.5, LT(20, f), -16)   # 报警灯
+run(20, 0.84, [0, 2, 4, 7], -10)
+run(21, 0.1, [0, 2, 1, 3], -13, 0.32); fx(classical.pad([F(55), F(62), F(67), F(71)], 5.5, 0.35, r_()), LT(21, 0.5), -10); run(21, 0.62, [4, 7, 9, 11], -10, 0.14)   # 挑一个
+fx(rumble(r_(), span(22, 0.03, 0.36) + 0.5), LT(22, 0.03), -3)                                  # 地震
+for k in range(9): fx(G.wood_crack(r_()) if k % 3 == 0 else G.push_thump(r_()), LT(22, 0.07 + k * 0.03), -10 - (k % 3) * 2, R.uniform(-0.6, 0.6))
+TH(22, 0.86, -7, 0.3)                                                                           # 掉下来的砖
+W_(23, 0.47, -11); TH(23, 0.5, -9); fx(G.creak(1.6, r_()), LT(23, 0.86), -11, 0.3)              # 牌子翻面；背后的木棍
+run(24, 0.02, [0, 1, 2, 3, 4, 5], -13, 0.2); 
+for k in range(9): fx(I.glock(F(deg(k % 6 + 2)) * 2, 0.35, r_(), dur=0.5), LT(24, 0.21) + k * 0.16, -13, -0.3 + 0.07 * k)
+for f in (0.03, 0.055): fx(click(r_(), 170, 2.2), LT(25, f), -5)                                # 敲门
+W_(25, 0.2, -13); run(25, 0.9, [0, 1, 0, 1], -11, 0.12)
 # 配音：voice/L00.wav … 每句一个文件（tools/voice_join.py 拼好的），放在各句的起点；有配音时配乐让一让
 VO = os.path.join(HERE, "..", "voice"); voice = np.zeros((2, N)); has_voice = False
 for i in range(len(ST)):

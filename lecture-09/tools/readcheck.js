@@ -7,7 +7,7 @@ const VENDOR = process.env.THREE_DIR || '/home/user/vendor/three', PORT = proces
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   await p.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**', r => r.fulfill({ path: path.join(VENDOR, r.request().url().split('three@0.170.0/')[1]), contentType: 'text/javascript' }));
-  await p.goto(`http://127.0.0.1:${PORT}/index.html?shot=1`); await p.waitForFunction(() => window.__info, null, { timeout: 120000 });
+  await p.goto(`http://127.0.0.1:${PORT}/index.html?shot=1&nodraw=1`); await p.waitForFunction(() => window.__info, null, { timeout: 120000 });
   const info = await p.evaluate(() => window.__info);
   const open = {}, done = [];
   for (let t = 0; t < info.total; t += DT) {

@@ -6,9 +6,10 @@ const VENDOR = process.env.THREE_DIR || '/home/user/vendor/three', PORT = proces
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   await p.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**', r => r.fulfill({ path: path.join(VENDOR, r.request().url().split('three@0.170.0/')[1]), contentType: 'text/javascript' }));
-  await p.goto(`http://127.0.0.1:${PORT}/index.html?shot=1`); await p.waitForFunction(() => window.__info, null, { timeout: 120000 });
+  await p.goto(`http://127.0.0.1:${PORT}/index.html?shot=1&nodraw=1`); await p.waitForFunction(() => window.__info, null, { timeout: 120000 });
   const info = await p.evaluate(() => window.__info), seen = {};
-  for (let t = 0; t < info.total; t += 0.2) {
+  const [pi, pn] = (process.env.PART || '0/1').split('/').map(Number), t00 = info.total * pi / pn;   // PART=0/4 … 3/4 四份并行
+  for (let t = t00; t < info.total * (pi + 1) / pn; t += 0.2) {
     const hits = await p.evaluate(t => {
       window.__seek(t); const out = [], vis = e => e.style.display !== 'none' && +(e.style.opacity || 1) > 0.5 && e.textContent.trim();
       if (document.getElementById('card').style.display !== 'none') return out;

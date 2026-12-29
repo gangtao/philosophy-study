@@ -20,10 +20,10 @@ export function setScript(lines, voice) {
   E.total = t + 0.3;
   // 字幕：长句按标点切成一行以内的小段，按字数分时间
   lines.forEach((l, i) => {
-    const parts = l.text.match(/[^，。：？！]+[，。：？！”]*/g) || [l.text], chunks = [];
-    let cur = '';
-    for (const p of parts) { if (cur && (cur + p).length > 24) { chunks.push(cur); cur = p; } else cur += p; }
-    if (cur) chunks.push(cur);
+    // 字幕断行：每段不超过 24 个字，长短尽量匀，优先断在句号后面，不留一闪而过的短段
+    const parts = l.text.match(/[^，。：？！]+[，。：？！”]*/g) || [l.text], N = parts.length, best = [0], from = [0];
+    for (let b = 1; b <= N; b++) { best[b] = Infinity; for (let a = 0; a < b; a++) { const c = parts.slice(a, b).join(''), n = c.length; if (n > 24 && b - a > 1) continue; const v = best[a] + 30 + (n < 12 ? (12 - n) * 12 : 0) + Math.max(0, n - 18) ** 2 * 0.6 + (/[。？！]”?$/.test(c) ? 0 : 14) + parts.slice(a, b - 1).filter(q => /[。？！]”?$/.test(q)).length * 9; if (v < best[b]) { best[b] = v; from[b] = a; } } }
+    const chunks = []; for (let b = N; b > 0; b = from[b]) chunks.unshift(parts.slice(from[b], b).join(''));
     const tot = chunks.reduce((a, c) => a + c.length, 0); let a = 0;
     l.chunks = chunks.map(c => { const o = { text: c.replace(/[，：]$/, ''), a: a / tot }; a += c.length; o.b = a / tot; return o; });
   });
@@ -190,10 +190,13 @@ export async function boot() {
     const end = E.lines[sc.l1].end - 0.25, span = sc.l1 - sc.l0 + 1;
     const items = sc.labels.map(L => ({ o: L, txt: L.d.textContent })).concat((sc.dias || []).filter(D => !D.still).map(D => ({ o: D, txt: [...D.g.querySelectorAll('text:not(.deco)')].map(e => e.textContent).join('') })));
     for (const it of items) {
-      const L = it.o; if (L.t1 >= span || !it.txt.trim()) continue;
-      if (items.some(m => m !== it && Math.abs(m.o.t0 - L.t1) < 0.03)) continue;
-      const s0 = T(sc, L.t0), need = nch(it.txt) / 4.5 + 1.5; if (T(sc, L.t1) - s0 >= need) continue;
-      const want = Math.min(end, s0 + need); L.t1 = Math.max(L.t1, want >= end - 0.01 ? span + 1 : sc.tau(want));
+      const L = it.o; if (!it.txt.trim()) continue;
+      const next = items.some(m => m !== it && Math.abs(m.o.t0 - L.t1) < 0.03);
+      const need = nch(it.txt) / 4.5 + 1.6, seen = () => Math.min(end, T(sc, L.t1 - 0.025)) - T(sc, L.t0 + 0.035); if (seen() >= need) continue;
+      // 先往后延，再往前提，都不越过它所在的那一镜
+      const s0 = T(sc, L.t0 + 0.035), h = sc.shots.find(h => s0 < h.tb - 0.05) || sc.shots.at(-1), hb = L.t1 >= span ? end : Math.max(h.tb, T(sc, Math.min(span, L.t1)));
+      if (!next && L.t1 < span) { const want = s0 + need + 0.3; L.t1 = Math.max(L.t1, want >= end - 0.01 ? span + 1 : Math.min(sc.tau(want), sc.tau(hb - 0.01))); }
+      const lack = need - seen(); if (lack > 0) L.t0 = Math.min(L.t0, Math.max(sc.tau(Math.max(h.ta, sc.t0s + 0.26)) - 0.03, sc.tau(Math.max(E.starts[sc.l0], T(sc, L.t0) - lack - 0.05))));
     }
   }
   window.__info = { total: E.total, fps: E.fps, frames: Math.ceil(E.total * E.fps), starts: E.starts, durs: E.durs, lines: E.lines.map(l => l.text), warps: E.lines.map(l => l.w || null),
@@ -203,6 +206,7 @@ export async function boot() {
   if (!new URLSearchParams(location.search).has('shot')) play();
 }
 
+const NODRAW = new URLSearchParams(location.search).has('nodraw');   // 自查脚本只看字的位置，不画三维画面
 function seek(t) {
   t = clamp(t, 0, E.total - 0.001);
   let act = null, li = -1;
@@ -232,7 +236,7 @@ function seek(t) {
   else cardEl.style.display = 'none';
   fadeEl.style.opacity = fade;
   sky.position.copy(cam.position); if (stars.visible) stars.position.copy(cam.position);
-  post.render(scene3, cam, curS);
+  if (NODRAW) scene3.updateMatrixWorld(); else post.render(scene3, cam, curS);
 }
 // 网页播放：有声音，时间跟着声音走；点画面暂停/继续，点底部进度条跳转。声音文件缺失时退回按时钟走
 function play() {

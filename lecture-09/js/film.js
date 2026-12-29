@@ -91,7 +91,7 @@ scene(1, 1, { chap: C1, lit: 'gold', build(s) {
     a.upd = (tau, t, o) => { const q = sp.o.fig.position, dx = x0 - q.x, dz = z0 - q.z || 0.01, d = Math.hypot(dx, dz), R0 = 3.9 + ph * 0.7, k = d < R0 ? R0 / d : 1; const zz = dz * k, ax = sst(0.44, 0.47, tau), lane = dx > -1 ? 2.1 + ph * 1.4 : 0; o.fig.position.x = q.x + dx * k; o.fig.position.z = q.z + lerp(zz, Math.abs(zz) < lane ? Math.sign(zz || 1) * lane : zz, ax); if (tau > 0.79 && dx > -1.5 && zz > -1) o.fig.position.z = q.z + 6 + ph * 2; const near = clamp((R0 + 1.6 - d) / 1.6, 0, 1); const away = Math.atan2(dx, dz) * 57.3, mix = near * (tau > 0.4 ? 1 : 0.92); o.fig.rotation.y = lerp(ph * 360, away, mix) / 57.3; }; }
   // 地上的圈：两米
   const ring = s.prop(dots(Array.from({ length: 46 }, (_, i) => [Math.cos(i / 46 * 6.283) * 3.2, 0.07, Math.sin(i / 46 * 6.283) * 3.2]), 0.09, 0xb8452f), 0, 0, 0, 1, 0, (tau, t, o) => { o.visible = tau < 0.7; o.position.x = sp.o.fig.position.x; o.rotation.y = t * 0.12; });
-  s.label('四腕尺 ≈ 两米', () => [sp.o.fig.position.x + 0.1, 0.1, 3.5], 0.1, 0.44, 'red');
+  s.label('四腕尺', () => [sp.o.fig.position.x + 0.1, 0.1, 3.5], 0.04, 0.42, 'red');
   return [
     { a: 0, e: 'soft', c0: { t: () => [sp.o.fig.position.x + 1, 0, 0], d: 19, az: 0, el: 86, fov: 34 }, c1: { t: () => [sp.o.fig.position.x + 0.5, 0, 0.4], d: 25, az: 26, el: 79, fov: 34 } },
     // 长焦跟拍：他走过来，两边全是背影
@@ -154,13 +154,13 @@ scene(3, 3, { chap: C1, lit: 'void', build(s) {
   const ths = []; for (let i = 0; i < 6; i++) for (const sx of [-1, 1]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1, 5), basic(0xf0d9a0)); s.g.add(m); ths.push([m, sx, i]); }
   s.props.push({ obj: pin, upd: (tau, t) => { const g = gap(tau); for (const [m, sx, i] of ths) { const y0 = 2.6 + (i - 2.5) * 0.09, y1 = 2.6 + (i - 2.5) * 0.3, z1 = 2.9 + (i % 2) * 0.12, a = new THREE.Vector3(sx * 0.2, y0, 3.0), b = new THREE.Vector3(sx * (g + 0.02), y1, z1 - 0.1), d = b.clone().sub(a), l = d.length(); m.position.copy(a).addScaledVector(d, 0.5); m.scale.y = l; m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); } } });
   who(s, 'descartes', 0.62, [[0, 0, 3.02, 0, 'pull', { y: 2.98, m: 'sad' }]]);
-  s.label('心 <i>mind</i>', [-4.4, 5.9, 0], 0.46, 0.76, 'teal'); s.label('身 <i>body</i>', [4.5, 7.3, 0], 0.66, 0.78, '');
-  s.dia(T(1180, 330, '松果腺', { s: 58, f: LIGHT, halo: '#15131a' }) + T(1180, 388, 'pineal gland', { s: 36, f: '#f0d9a0', it: 1, halo: '#15131a' }), 0.8, 9);
+  s.label('心 <i>mind</i>', [-4.4, 5.9, 0], 0.5, 0.735, 'teal'); s.label('身 <i>body</i>', [4.5, 6.6, 0], 0.52, 0.735, '');
+  s.dia(T(1180, 330, '松果腺', { s: 58, f: LIGHT, halo: '#15131a' }) + T(1180, 388, 'pineal gland', { s: 36, f: '#f0d9a0', it: 1, halo: '#15131a' }), 0.74, 9);
   return [
     { a: 0, lit: 'candle', e: 'out', c0: on(sp, 'FS', 18, 3, { fov: 30, ap: 5 }), c1: on(sp, 'CU', 4, 0, { fov: 30, ap: 9, sh: [0, 0.04] }) },
     { a: 0.235, e: 'soft', kick: [0.345], kickA: 1.4, c0: { t: [0, 0.4, 0], d: 24, az: -34, el: 46, fov: 32 }, c1: { t: [0, 2.0, 0], d: 19, az: -4, el: 13, fov: 32 } },
-    { a: 0.52, e: 'soft', c0: { t: [-4.2, 4.6, 0], d: 11, az: -24, el: 6, fov: 34 }, c1: { t: [4.4, 4.8, 0], d: 11.5, az: 20, el: 6, fov: 34 } },
-    { a: 0.76, e: 'out', c0: { t: [0, 2.8, 2.6], d: 11, az: 10, el: 14, fov: 32, ap: 3 }, c1: { t: [0.45, 2.92, 3.0], d: 3.6, az: -10, el: 5, fov: 32, ap: 7 } },
+    { a: 0.52, e: 'soft', c0: { t: [-1.9, 4.0, 0], d: 16.5, az: -22, el: 5, fov: 34 }, c1: { t: [1.9, 4.0, 0], d: 15.5, az: 20, el: 5, fov: 34 } },
+    { a: 0.74, e: 'out', c0: { t: [0, 2.8, 2.6], d: 11, az: 10, el: 14, fov: 32, ap: 3 }, c1: { t: [0.45, 2.92, 3.0], d: 3.6, az: -10, el: 5, fov: 32, ap: 7 } },
   ];
 } });
 
@@ -182,7 +182,7 @@ scene(4, 4, { chap: C2, lit: 'void', build(s) {
     { a: 0, e: 'lin', c0: { t: [0, 1.7, 4], d: 9.0, az: 10, el: 2, fov: 40, sh: [0, 0.0] }, c1: { t: [0, 2.6, 2], d: 13.5, az: -7, el: 1, fov: 40 } },
     { a: 0.42, e: 'io', kick: [0.565], kickA: 1.8, c0: { t: [0, 4.2, 0], d: 15, az: -58, el: 24, fov: 34 }, c1: { t: [0, 4.2, 0], d: 14.5, az: -14, el: 10, fov: 34 } },
     // 合上之后镜头不停，接着绕，太阳从后面升起来
-    { a: 0.62, e: 'soft', c0: { t: [0, 4.0, 0], d: 15, az: -14, el: 9, fov: 34 }, c1: { t: [0, 4.9, 0], d: 28, az: 8, el: 0, fov: 34, sh: [0, 0] } },
+    { a: 0.62, e: 'soft', c0: { t: [0, 4.0, 0], d: 15, az: -14, el: 9, fov: 34 }, c1: { t: [0, 5.7, 0], d: 28, az: 8, el: 0, fov: 34, sh: [0, 0] } },
   ];
 } });
 // 5：一镜到底：浪、人、房子都是同一片海，最后绕着一个人转半圈
@@ -200,7 +200,7 @@ scene(5, 5, { chap: C2, lit: 'gold', build(s) {
   const kk = [[0, X, Z, 0, 'hold', { m: 'calm' }]];
   const a1 = spi(s, kk, 1.7), a2 = spi(s, kk, 1.7); clip(a1, pl); clip(a2, pr, glow); a2.ph = a1.ph; for (const a of [a1, a2]) a.upd = (tau, t, o) => { o.fig.position.y = py(t); };
   const thought = new THREE.Group(); for (let i = 0; i < 26; i++) { const q = new THREE.Mesh(new THREE.SphereGeometry(0.05 + (i % 3) * 0.025, 10, 8), basic(0xfff2c0)); thought.add(q); } s.prop(thought, X, 0, Z, 1, 0, (tau, t, o) => { o.position.y = py(t) + 1.7; o.children.forEach((q, i) => { const k = (t * 0.22 + i * 0.137) % 1, a = i * 2.4 + t * 0.4; q.position.set(0.25 + k * 2.4 * Math.abs(Math.cos(a)), 0.4 + k * 2.2 + Math.sin(a) * 0.4, Math.sin(a) * k * 1.4); q.scale.setScalar(Math.sin(k * 3.14)); }); });
-  s.label('思想 <i>thought</i>', (tau, t) => [X + 1.7, py(t) + 4.0, Z], 0.62, 0.86, 'teal'); s.label('广延 <i>extension</i>', (tau, t) => [X - 1.7, py(t) + 4.0, Z], 0.86, 9, '');
+  s.label('思想 <i>thought</i>', (tau, t) => [X + 1.7, py(t) + 4.0, Z], 0.62, 0.86, 'teal'); s.label('广延 <i>extension</i>', (tau, t) => [X - 2.4, py(t) + 3.0, Z], 0.86, 9, '');
   return [{ a: 0, e: 'soft', k: [
     [0, { t: [-1.6, 1.6, 2], d: 6.4, az: -26, el: 4, fov: 36, ap: 5 }],
     [0.2, { t: [0, 0.8, -6], d: 24, az: 6, el: 12, fov: 38 }],
@@ -221,7 +221,7 @@ scene(6, 6, { chap: C2, lit: 'room', build(s) {
   const digits = side => { const ms = []; for (let n = 0; n < 10; n++) { const m = sign('第 ' + n + ' 笔', 3, 1.1, { s: 0.85, fg: '#2e2824' }); m.position.set(side * 3.6, 5.05, -3.95); s.g.add(m); ms.push(m); } const m6 = sign('第 7 笔', 3, 1.1, { s: 0.85, fg: '#b8452f' }); m6.position.set(side * 3.6, 5.05, -3.95); m6.visible = false; s.g.add(m6); return [ms, m6]; };
   const [dl] = digits(-1), [dr, bad] = digits(1); s.props.push({ obj: bad, upd: (tau) => { const n = num(tau), n2 = tau > 0.17 ? 7 : n; dl.forEach((m, i) => { m.visible = i === n; }); dr.forEach((m, i) => { m.visible = i === n2 && tau < 0.3; }); bad.visible = tau >= 0.3; } });
   const eng = who(s, 'engineer', 1.45, [[0, 0, 1.6, 0, 'think', { gx: -0.8 }], [0.12, 0, 1.6, 0, 'think', { gx: 0.8 }], [0.24, 0, 1.6, 0, 'think', { gx: -0.8 }], [0.33, 0, 1.6, 0, 'scratch', { gx: 0.8, m: 'up' }]]);
-  s.dia(TERM(800, 130, '双写', 'dual write', 1, 62), 0.275, 0.48);
+  s.dia(TERM(800, 130, '双写', 'dual write', 1, 62), 0.16, 0.48);
   // 一份日志（z 方向的长卷，x=70）
   const X = 220; floor(s, 0xb9a88a, 90, X, 0); const log = build(b => { b.box(0xf6efdc, 3.4, 0.06, 64, 0, 0, 0); for (let i = 0; i < 64; i++) { const w = 1.2 + (i * 37 % 13) / 9; b.box(i % 7 === 3 ? 0xb8452f : 0x4a4038, w, 0.075, 0.13, -1.35 + w / 2, 0.005, -31 + i); b.box(0xd8b04a, 0.24, 0.08, 0.24, 1.35, 0.005, -31 + i); } }, null); log.receiveShadow = true; s.prop(log, X, 0.9, -10); s.prop(build(b => { for (let i = 0; i < 12; i++) b.box(0x5a4030, 0.2, 0.86, 0.2, -1.6, 0.43, -28 + i * 5).box(0x5a4030, 0.2, 0.86, 0.2, 1.6, 0.43, -28 + i * 5); b.box(0x7a5a40, 3.7, 0.12, 64, 0, 0.82, 0); }), X, 0, -10);
   const pen = s.prop((() => { const g = new THREE.Group(), sh = new THREE.Shape(); sh.moveTo(0, 0.45); sh.quadraticCurveTo(0.42, 0.9, 0.3, 2.0); sh.quadraticCurveTo(0.2, 2.5, 0, 2.7); sh.quadraticCurveTo(-0.2, 2.2, -0.24, 1.6); sh.quadraticCurveTo(-0.3, 0.9, 0, 0.45); const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: false }), new THREE.MeshLambertMaterial({ color: 0xf6f1e6 })); m.castShadow = true; g.add(m, build(b => b.cyl(0xd8c9a8, 0.02, 0.05, 2.5, 0, 1.3, 0.02).cone(INK, 0.06, 0.3, 0, 0.12, 0.02, [Math.PI, 0, 0]))); g.rotation.set(0.3, 0, -0.5); const w = new THREE.Group(); w.add(g); return w; })(), X, 1.0, 0, 1.2, 0, (tau, t, o) => { o.position.z = 14 - (t * 2.2 % 1000) % 0.001 - 34 * sst(0.45, 0.9, tau); o.position.x = X - 0.8 + Math.abs(Math.sin(t * 5)) * 1.4; });
@@ -232,7 +232,7 @@ scene(6, 6, { chap: C2, lit: 'room', build(s) {
   s.dia(TERM(800, 92, '一份日志', 'event log', 0, 60), 0.56, 0.76);
   return [
     { a: 0, e: 'soft', c0: { t: [-3.6, 3.2, 0], d: 9, az: -18, el: 5, fov: 34 }, c1: { t: [3.4, 3.4, 0], d: 9, az: 14, el: 5, fov: 34 } },
-    { a: 0.27, e: 'out', kick: [0.3], kickA: 0.7, c0: { t: [0, 3.0, 0], d: 14, az: 0, el: 6, fov: 34 }, c1: { t: [0, 3.2, 0], d: 11.6, az: 0, el: 2, fov: 34 } },
+    { a: 0.2, e: 'out', kick: [0.3], kickA: 0.7, c0: { t: [0, 3.0, 0], d: 14, az: 0, el: 6, fov: 34 }, c1: { t: [0, 3.2, 0], d: 11.6, az: 0, el: 2, fov: 34 } },
     // 贴着长卷往前飞
     { a: 0.485, lit: 'day', e: 'soft', k: [[0, { t: [X, 1.3, 7], d: 8, az: 8, el: 7, fov: 44, ap: 3 }], [0.55, { t: [X, 1.6, -13], d: 9, az: -4, el: 9, fov: 44, ap: 3 }], [1, { t: [X, 2.9, -25], d: 14.5, az: 0, el: 9, fov: 44 }]] },
   ];
@@ -290,7 +290,7 @@ scene(9, 9, { chap: C2, lit: 'gold', build(s) {
   [-6.1, 0, 6.1].forEach(arch); for (const sx of [-1, 1]) { s.prop(build(b => b.box(0xc2b290, 9, 14, 3.4, 0, -7.0, 0)), sx * 13.6, 0, 0); s.prop(pine(1.6), sx * 13, 0, -2); s.prop(pine(1.2), sx * 15, 0, -1.4); }
   const st = stu(s, [[0, -11, 0.2, 90, 'idle', { m: 'up' }], [0.17, -11, 0.2, 90, 'walk'], [0.72, 9.6, 0.2, 90, 'walk'], [0.78, 9.6, 0.2, 60, 'cheer', { m: 'up' }]], 1.45);
   const sp = spi(s, [[0, -9.6, 0.4, -40, 'nod', { m: 'calm' }], [0.15, -9.6, 0.4, 90, 'walk'], [0.70, 11.2, 0.4, 90, 'walk'], [0.76, 11.2, 0.4, -40, 'nod', { m: 'calm' }]], 1.45);
-  [['自洽', -6.1, 0.24, 0x2f7d70], ['推得通', 0, 0.42, 0x4f7090], ['解释得了', 6.1, 0.58, 0xb8452f]].forEach(([n, x, t0, c]) => { const w = n.length * 0.95 + 0.6, m = sign(n, w, 1.3, { bg: '#fbf6ea', fg: '#2e2824', bd: '#' + c.toString(16), s: 0.8 }); const g = new THREE.Group(); g.add(m); m.position.set(0, 0.7, 0.03); g.add(build(b => b.box(0x6a5240, 0.14, 2.2, 0.1, 0, -0.9, -0.08))); s.prop(sized(g, 1), x, 2.7, -1.5, 1, 0, pop(t0, t0 + 0.05)); });
+  [['自洽', -6.1, 0.17, 0x2f7d70], ['推得通', 0, 0.32, 0x4f7090], ['解释得了', 6.1, 0.48, 0xb8452f]].forEach(([n, x, t0, c]) => { const w = n.length * 0.95 + 0.6, m = sign(n, w, 1.3, { bg: '#fbf6ea', fg: '#2e2824', bd: '#' + c.toString(16), s: 0.8 }); const g = new THREE.Group(); g.add(m); m.position.set(0, 0.7, 0.03); g.add(build(b => b.box(0x6a5240, 0.14, 2.2, 0.1, 0, -0.9, -0.08))); s.prop(sized(g, 1), x, 2.7, -1.5, 1, 0, pop(t0, t0 + 0.05)); });
   return [
     { a: 0, e: 'out', c0: on(sp, 'MS', -16, 4, { fov: 26, ap: 8 }), c1: on(sp, 'CU', -34, 2, { fov: 26, ap: 10, sh: [0, 0.04] }) },
     // 平行跟拍，走一段立一块牌子
@@ -404,7 +404,7 @@ scene(14, 14, { chap: C3, lit: 'day', build(s) {
   floor(s, 0xe9dcc0, 70, 0, 0);
   for (const sx of [-1, 1]) s.prop(cellBox(5, 4.6, 4), sx * 2.62, 0.2, 0);
   const kn = who(s, 'boy', 1.6, [[0, -1.0, 0.4, 90, 'push', { y: 0.2, m: 'up' }], [0.14, -1.0, 0.4, 90, 'push', { y: 0.2, m: 'sad' }]], { robe: 0x4f7090 }); who(s, 'monk', 1.6, [[0, 2.8, 0.3, 20, 'sit', { y: 0.2, m: 'calm' }]], { robe: 0xb8604a, hatc: 0x9a4a3a });
-  s.label('咚！咚！', [-1.6, 5.35, 0], 0.03, 0.2, 'say'); s.label('……', [2.8, 5.35, 0], 0.07, 0.2, 'say');
+  s.label('咚！', [-1.6, 5.35, 0], 0.0, 0.215, 'say'); s.label('……', [2.8, 5.35, 0], 0.07, 0.2, 'say');
   // 五间房，同一个动作（x=50）
   const X = 200; floor(s, 0xe9dcc0, 70, X, 0); const rb = [0xb8604a, 0x4f7090, 0x7a4e9a, 0x3f7f76, 0xc9a45a], heads = [];
   for (let i = 0; i < 5; i++) { s.prop(cellBox(3.6, 4.4, 3.4), X + (i - 2) * 3.95, 0.2, 0); const a = who(s, 'folk', 1.45, [[0, X + (i - 2) * 3.95, 0.2, 0, 'cheer', { y: 0.2, m: 'up' }], [0.29, X + (i - 2) * 3.95, 0.2, 0, 'wave', { y: 0.2, m: 'up' }], [0.35, X + (i - 2) * 3.95, 0.2, 0, 'nod', { y: 0.2, m: 'calm' }]], { robe: rb[i], trim: 0x4a4038, hair: [0x4a3a2e, 0x8a6a48, 0x2e2824, 0x6a4a3a, 0xb9a07a][i] }); a.ph = 0; }
@@ -457,7 +457,7 @@ scene(16, 16, { chap: C3, lit: 'room', build(s) {
   const st = stu(s, [[0, -1.9, 0, 78, 'talk', { m: 'angry' }], [0.33, -1.9, 0, 78, 'idle', { m: 'flat' }], [0.66, -1.9, 0, 78, 'talk', { m: 'flat' }], [0.77, -1.9, 0, 78, 'idle', { m: 'flat' }], [0.86, -1.9, 0, 78, 'talk', { m: 'flat' }], [0.95, -1.9, 0, 78, 'idle']], 1.5), le = lei(s, [[0, 1.9, 0, -78, 'idle', { m: 'calm' }], [0.35, 1.9, 0, -78, 'talk', { m: 'calm' }], [0.64, 1.9, 0, -78, 'nod', { m: 'calm' }], [0.77, 1.9, 0, -78, 'talk', { m: 'calm' }], [0.86, 1.9, 0, -78, 'idle', { m: 'calm' }], [0.95, 1.9, 0, -78, 'talk', { m: 'up' }]], 1.5);
   for (const a of [st, le]) a.upd = (tau, t, o) => { if (tau < 0.62) return; const g = Math.max(0, t - a.t0s()) * 0.42, x = a.keys[0][1], z = 0; o.fig.position.set(x * Math.cos(g) + z * Math.sin(g), 0, -x * Math.sin(g)); o.fig.rotation.y += g; }; const tf = () => LT(16, 0.62); st.t0s = le.t0s = tf;
   const pins = s.prop(dots(Array.from({ length: 24 }, (_, i) => [Math.cos(i / 24 * 6.283) * 4.0, 0.06, Math.sin(i / 24 * 6.283) * 4.0]), 0.09, 0x8a5a34), 0, 0, 0, 1, 0, (tau, t, o) => { o.rotation.y = Math.max(0, t - tf()) * 0.42; });
-  s.label('？', () => { const p = st.o.fig.position; return [p.x, 3.6, p.z]; }, 0.67, 0.76, 'say'); s.label('！', () => { const p = le.o.fig.position; return [p.x, 3.8, p.z]; }, 0.78, 0.86, 'say'); s.label('？', () => { const p = st.o.fig.position; return [p.x, 3.6, p.z]; }, 0.87, 0.94, 'say'); s.label('！', () => { const p = le.o.fig.position; return [p.x, 3.8, p.z]; }, 0.95, 9, 'say');
+  s.label('？', () => { const p = st.o.fig.position; return [p.x, 3.5, p.z]; }, 0.64, 0.86, 'say'); s.label('！', () => { const p = le.o.fig.position; return [p.x, 4.1, p.z]; }, 0.86, 9, 'say');
   return [
     { a: 0, e: 'lin', c0: on(st, 'MS', 38, 3, { fov: 26, ap: 8, sh: [-0.1, 0.03] }), c1: on(st, 'CU', 44, 2, { fov: 26, ap: 10, sh: [-0.08, 0.04] }) },
     { a: 0.335, e: 'lin', c0: on(le, 'MS', -38, 3, { fov: 26, ap: 8, sh: [0.1, 0.03] }), c1: on(le, 'CU', -44, 2, { fov: 26, ap: 10, sh: [0.08, 0.04] }) },
@@ -498,7 +498,7 @@ scene(18, 18, { chap: C4, lit: 'void', build(s) {
   s.prop(build(b => { for (let i = 0; i < 5; i++) b.box(i % 2 ? 0xcfc3a8 : 0xdacfb6, 7 - i * 1.1, 0.5, 5 - i * 0.7, 0, 0.25 + i * 0.5, 0); b.box(0xd8b04a, 2.2, 0.3, 1.7, 0, 3.6, 0).box(0xd8b04a, 2.2, 3.4, 0.3, 0, 4.9, -0.8).box(0xd8b04a, 0.25, 1.1, 1.5, -1.05, 4.1, 0).box(0xd8b04a, 0.25, 1.1, 1.5, 1.05, 4.1, 0).box(0x8a2f26, 1.8, 0.16, 1.4, 0, 3.8, 0.05).box(0x8a2f26, 1.8, 2.7, 0.1, 0, 5.1, -0.62).sph(0xd8b04a, 0.26, -1.05, 6.8, -0.8).sph(0xd8b04a, 0.26, 1.05, 6.8, -0.8).cone(0xd8b04a, 0.5, 0.8, 0, 7.0, -0.8).box(0x9a8a6a, 2, 1.1, 1.5, 0, 3.0, 0); }), -7.4, 0, -0.4, 1, 0.6);
   shaft(s, -7.4, 10, -0.4, 1.4, 3.6, 18, 0, 0, 0.3, 0xffe2a0); const Lt = light(s, 0xffd890, 90, -5.4, 8, 4); const hl = halo(7, 0xffc860, 0.5); s.prop(hl, -7.6, 5.4, -2.6, 1, 0, (tau, t, o) => { o.material.opacity = 0.2 + 0.5 * sst(0.72, 0.9, tau); });
   const ar = who(s, 'aristotle', 1.6, [[0, -2.6, 2.1, 60, 'think', { m: 'flat' }], [0.42, -2.6, 2.1, 30, 'talk', { m: 'calm' }], [0.6, -2.6, 2.1, -90, 'point', { m: 'calm' }], [0.8, -2.6, 2.1, -120, 'lookup', { m: 'calm' }]]);
-  s.label('？', [-1.0, 2.6, 0], 0.24, 0.4, 'red big'); s.dia(TERM(1180, 300, '不动的推动者', 'unmoved mover', 1, 62), 0.46, 0.74);
+  s.label('？', [-1.0, 2.6, 0], 0.24, 0.4, 'red big'); s.dia(TERM(1180, 300, '不动的推动者', 'unmoved mover', 1, 62), 0.44, 0.88);
   return [
     // 贴着倒下的骨牌飞回去，越飞越快，到第一块前面刹住
     { a: 0, e: 'io', c0: { t: [50, 0.7, 0], d: 7, az: 62, el: 7, fov: 50 }, c1: { t: [1.6, 0.8, 0], d: 7.5, az: 48, el: 10, fov: 38, ap: 3 } },
@@ -535,7 +535,7 @@ scene(20, 20, { chap: C5, lit: 'day', build(s) {
   for (let i = 0; i < NP; i++) s.prop(build(b => { b.sph(0x8a94a8, 0.15, 0, 0, 0, 1, 0.12, 0.9); for (let k = 0; k < 4; k++) b.sph(0x8a94a8, 0.06, 0.18 - Math.abs(k - 1.5) * 0.03, 0, -0.14 + k * 0.095, 1, 0.2, 1); }, null), px(i), 0.03, pz(i), 1.35, 0);
   s.prop(build(b => { const c = 0x4f7fb0; b.cyl(c, 0.42, 0.3, 0.7, 0, 0.3, 0, [0, 0, 1.3]).sph(0xf3eee2, 0.2, 0.55, 0.2, 0.4, 1, 0.3, 0.8); for (let i = 0; i < 9; i++) b.box(i % 3 ? c : 0xf3eee2, 0.36, 0.05, 0.26, 0.9 + Math.cos(i * 2.4) * (0.3 + i * 0.07), 0.05 + (i % 2) * 0.04, Math.sin(i * 2.4) * (0.3 + i * 0.07), [0.2 * (i % 3), i, 0.15]); for (let i = 0; i < 3; i++) b.cyl(0x5f9a58, 0.03, 0.03, 0.9, 0.6 + i * 0.1, 0.12, 0.5 + i * 0.12, [0, i * 0.3, 1.4]).sph([0xe07a5a, 0xf0c860, 0xc97aa0][i], 0.14, 1.05 + i * 0.1, 0.16, 0.5 + i * 0.2); }), 8.8, 0, 0.8, 1.3);
   s.prop(build(b => { const c = 0xe0955a, w = 0xf6eedc; b.sph(c, 0.5, 0, 0.62, 0, 0.85, 1.2, 0.85).sph(c, 0.46, 0, 1.45, 0.08).sph(w, 0.28, 0, 0.6, 0.27, 0.9, 1.2, 0.7).cone(c, 0.17, 0.34, -0.26, 1.88, 0.05, [0, 0, 0.25]).cone(c, 0.17, 0.34, 0.26, 1.88, 0.05, [0, 0, -0.25]).sph(INK, 0.075, -0.17, 1.5, 0.48, 1, 1.4, 0.5).sph(INK, 0.075, 0.17, 1.5, 0.48, 1, 1.4, 0.5).sph(0xd98f78, 0.05, 0, 1.38, 0.53).sph(w, 0.16, -0.09, 1.31, 0.42, 1, 0.7, 0.6).sph(w, 0.16, 0.09, 1.31, 0.42, 1, 0.7, 0.6).sph(w, 0.14, -0.2, 0.1, 0.36).sph(w, 0.14, 0.2, 0.1, 0.36); for (let i = 0; i < 8; i++) b.sph(i > 5 ? w : c, 0.13, 0.45 + Math.sin(i * 0.4) * 0.34, 0.14 + i * 0.12, -0.3); }), 10.4, 0, 0.1, 1.35, -0.35, (tau, t, o) => { o.rotation.z = Math.sin(t * 1.5) * 0.03; });
-  s.label('喵？', [10.4, 3.5, 0.1], 0.36, 0.5, 'say'); s.dia(TERM(480, 260, '充足理由律', 'principle of sufficient reason', 0, 66), 0.17, 0.525);
+  s.label('喵？', [10.2, 3.2, 0.1], 0.38, 0.5, 'say'); s.dia(TERM(480, 260, '充足理由律', 'principle of sufficient reason', 0, 66), 0.17, 0.525);
   // 黑机房：手电找到一盏红灯，又找不到原因（x=300）
   const X = 300; floor(s, 0x4a4f62, 90, X, -10); const bad = 3; for (let i = 0; i < 6; i++) { const g = P.rack(), leds = []; for (let k = 0; k < 9; k++) for (let j = 0; j < 4; j++) { const hot = i === bad && k > 2 && k < 7, m = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.04), basic(hot ? 0xff4a3a : [0x6fc07a, 0x6fc07a, 0xd8b84a, 0x5fa8d8][j], { fog: false })); m.position.set(-0.65 + j * 0.2, 0.6 + k * 0.56, 0.85); m.userData.hot = hot; g.add(m); leds.push(m); } s.prop(g, X + (i - 2.5) * 2.3, 0, -3, 1, 0, (tau, t) => leds.forEach((m, q) => { m.visible = m.userData.hot ? Math.sin(t * 9) > -0.2 : Math.sin(t * (2 + q % 5) + q) > -0.3; })); }
   const Lr = light(s, 0xff4030, 60, X + 1.15, 3.4, 0.4); s.props.push({ obj: Lr, upd: (tau, t) => { Lr.intensity = 26 + 40 * (Math.sin(t * 9) > -0.2 ? 1 : 0); } });
@@ -546,7 +546,7 @@ scene(20, 20, { chap: C5, lit: 'day', build(s) {
   return [
     // 贴着地面，跟着脚印走，抬头看见“原因”
     { a: 0, lit: 'day', e: 'soft', c0: { t: [-11, 0.1, 0], d: 5.4, az: -62, el: 14, fov: 42, ap: 6 }, c1: { t: [10.2, 1.5, 0.3], d: 7.6, az: -24, el: 7, fov: 36, ap: 4 } },
-    { a: 0.525, lit: 'candle', e: 'soft', shake: 0.9, c0: { t: [X + 1.0, 3.2, -2.6], d: 4.4, az: 18, el: 4, fov: 38, ap: 5 }, c1: { t: [X - 0.6, 2.4, -0.4], d: 11, az: -14, el: 6, fov: 38, ap: 2 } },
+    { a: 0.525, lit: 'candle', e: 'soft', shake: 0.9, c0: { t: [X + 0.4, 3.1, -1.8], d: 7.4, az: 18, el: 4, fov: 38, ap: 5 }, c1: { t: [X - 0.6, 2.4, -0.4], d: 11, az: -14, el: 6, fov: 38, ap: 2 } },
     { a: 0.80, lit: 'night', e: 'out', c0: { t: [X, 5.0, -2], d: 11, az: -10, el: -9, fov: 42 }, c1: { t: [X, 5.2, -2], d: 16, az: 0, el: -5, fov: 42 } },
   ];
 } });
@@ -578,7 +578,7 @@ scene(22, 22, { chap: C5, lit: 'storm', build(s) {
   // 伏尔泰的书桌（x=300）
   const X = 300; attic(s, X, { night: 1 }); s.prop(P.desk(), X, 0, 0.9, 1); s.prop(P.candle(0.35), X + 1.2, 1.22, 0.7, 1.1, 0, flame(99, 0, (() => { const L = light(s, 0xffb060, 26, X + 1, 2.8, 2.2); L.userData.I = 26; return L; })())); const vt = who(s, 'voltaire', 1.5, [[0, X, -0.1, 0, 'write', { m: 'flat', gy: -0.6 }], [0.47, X, -0.1, 0, 'write', { m: 'up' }]]);
   const cov = new THREE.Group(); cov.add(build(b => b.box(0x8a2f26, 1.5, 0.16, 1.05, 0, 0.08, 0))); const ct = sign('Candide', 1.4, 0.6, { s: 0.36, fg: '#f2d79a' }); ct.rotation.x = -Math.PI / 2; ct.position.y = 0.17; cov.add(ct); s.prop(cov, X - 0.35, 1.22, 1.15, 1, 0.08);
-  s.dia(T(420, 320, '《老实人》', { s: 66, f: LIGHT, halo: '#15131a' }) + T(420, 388, 'Candide, 1759', { s: 42, f: '#f0d9a0', it: 1, halo: '#15131a' }), 0.367, 0.585);
+  s.dia(T(420, 320, '《老实人》', { s: 66, f: LIGHT, halo: '#15131a' }) + T(420, 388, 'Candide, 1759', { s: 42, f: '#f0d9a0', it: 1, halo: '#15131a' }), 0.355, 0.7);
   s.label('Pangloss 潘格洛斯', pg, 0.62, 9, '', 0.45);
   s.sfx = { quake: [0.05], brick: [0.86] };
   return [
@@ -646,7 +646,7 @@ scene(25, 25, { chap: C5, lit: 'gold', build(s) {
   s.prop(build(b => { for (let i = 0; i < 3; i++) b.box(i % 2 ? 0x9a8868 : 0xb8a684, 2.0 - i * 0.2, 1.0, 1.6, 0, 0.5 + i * 1.0, 0); }), 5.4, FY, -2.4);
   const La = light(s, 0xffb860, 70, -1.2, FY + 3.4, 0.4), Lb = light(s, 0xffc880, 60, 0, -5, 1); void Lb; s.prop(P.lantern(), -1.5, FY + 2.5, -1.2, 1.5, 0, (tau, t, o) => { o.rotation.z = Math.sin(t * 1.6) * 0.12; o.position.x = lerp(-3.6, -1.5, sst(0, 0.42, tau)); La.position.x = o.position.x; La.intensity = 66 + Math.sin(t * 13) * 5; }); const hl = halo(1.8, 0xffb050, 0.7); s.prop(hl, -1.5, FY + 2.9, -1.1, 1, 0, (tau, t, o) => { o.position.x = lerp(-3.6, -1.5, sst(0, 0.42, tau)); }); 
   spi(s, [[0, -3.0, -1.4, 0, 'lookup', { m: 'calm' }], [0.12, -3.0, -1.4, 0, 'idle', { m: 'up', gy: -0.8 }]], 1.5); lei(s, [[0, 3.0, -1.4, 0, 'lookup', { m: 'calm' }], [0.12, 3.0, -1.4, 0, 'idle', { m: 'up', gy: -0.8 }]], 1.5);
-  s.label('Locke', [-3.0, FY + 3.6, -2.2], 0.3, 9, 'plain'); s.label('Berkeley', [0.0, FY + 3.9, -1.6], 0.34, 9, 'plain'); s.label('Hume', [3.2, FY + 3.7, -2.2], 0.38, 9, 'plain'); s.label('咚咚咚', [0, 3.8, -1.4], 0.05, 0.2, 'say');
+  s.label('Locke', [-3.0, FY + 3.6, -2.2], 0.3, 9, 'plain'); s.label('Berkeley', [0.0, FY + 3.9, -1.6], 0.34, 9, 'plain'); s.label('Hume', [3.2, FY + 3.7, -2.2], 0.38, 9, 'plain'); s.label('咚！', [0, 2.9, -1.4], 0.02, 0.17, 'say');
   s.sfx = { knock: [0.08, 0.42] };
   return [
     // 从楼顶一路降下来，穿过地面

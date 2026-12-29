@@ -173,7 +173,32 @@ def jesu(dur, R, add, e=0.3):
         if rep % 2 == 1: add(pad([F(m(JESU_L[k].split()[0])), F(m(JESU_L[k].split()[0]) + 7), F(m(JESU_R[k].split()[0].split(':')[0]) - 12)], 9 * e, 0.14, R, att=0.5, rel=0.9), t)
         t += 9 * e; bar += 1
 
-PIECES = {'moon': moon, 'bach': bach, 'satie': satie, 'canon': canon, 'minuet': minuet, 'lullaby': lullaby, 'greensleeves': greensleeves, 'jesu': jesu}
+# 巴赫《G 大调第一号无伴奏大提琴组曲》前奏曲（BWV 1007，约 1720，公版）前 19 小节；每小节 16 个音，写一半的表示后半重复
+# 流动的十六分音符用钢琴，低音用真大提琴拉长音；第二遍起中提琴、大提琴垫和声
+SUITE = ['G2 D3 B3 A3 B3 D3 B3 D3', 'G2 E3 C4 B3 C4 E3 C4 E3', 'G2 F#3 C4 B3 C4 F#3 C4 F#3', 'G2 G3 B3 A3 B3 G3 B3 G3 G2 G3 B3 A3 B3 G3 B3 F#3',
+         'G2 E3 B3 A3 B3 G3 F#3 G3 E3 G3 F#3 G3 B2 D3 C#3 B2', 'C#3 G3 A3 G3 A3 G3 A3 G3', 'F#3 A3 D4 C#4 D4 A3 G3 A3 F#3 A3 G3 A3 D3 F#3 E3 D3', 'E2 B2 G3 F#3 G3 B2 G3 B2',
+         'E2 C#3 D3 E3 D3 C#3 B2 A2 G3 F#3 E3 D4 C#4 B3 A3 G3', 'F#3 E3 D3 D4 A3 D4 F#3 A3 D3 E3 F#3 A3 G3 F#3 E3 D3', 'G#3 D3 F3 E3 F3 D3 G#3 D3 B3 D3 F3 E3 F3 D3 G#3 D3',
+         'C3 E3 A3 B3 C4 A3 E3 D3 C3 E3 A3 B3 C4 A3 F#3 E3', 'D#3 F#3 D#3 F#3 A3 F#3 A3 F#3', 'G3 F#3 E3 G3 F#3 G3 A3 F#3 G3 F#3 E3 D3 C3 B2 A2 G2', 'F#2 C3 D3 C3 D3 C3 D3 C3',
+         'G2 B2 F3 E3 F3 B2 F3 B2', 'G2 C3 E3 D3 E3 C3 E3 C3', 'G2 F#3 C4 B3 C4 F#3 C4 F#3', 'G2 D3 B3 A3 B3 G3 F#3 E3 D3 C3 B2 A2 G2 F#2 E2 D2']
+def suite(dur, R, add, e=0.25):
+    t, bar = 0.6, 0
+    while t < dur - 4:
+        ns_ = SUITE[bar % 19].split(); rep = bar // 19; ns_ = ns_ * 2 if len(ns_) == 8 else ns_
+        br = 0.03 * np.sin(np.pi * (bar % 4) / 3)   # 每四小节轻轻推一下、收一下，不像节拍器
+        ts = np.cumsum([0] + [e * (1 + br * (0.5 - k / 15)) for k in range(16)])
+        for k, n in enumerate(ns_):
+            v = (0.42 if k % 8 == 0 else 0.33 if k % 4 == 0 else 0.27) * R.uniform(0.9, 1.05)
+            add(key(F(m(n)), v, R, 2.4 if k % 8 == 0 else 1.5, 0.3), t + ts[k] + R.uniform(-0.007, 0.007), 0.14 * (1 if k % 2 else -1))
+        for h in (0, 8):   # 低音：大提琴
+            f = m(ns_[h]); f = f - 12 if f > 52 else f
+            x = S.note('cellos', f, 8 * e + 0.25, vel=0.42, attack=0.12, release=0.5) * 0.75 if S else I.pad([F(f)], 8 * e + 0.2, 0.3, R, att=0.15, rel=0.5)
+            add(x, t + ts[h] - 0.03, -0.25)
+        if rep % 2 == 1:
+            c = sorted({m(n) for n in ns_})[-4:]; add(pad([F(c[0]), F(c[-1])], 16 * e, 0.13, R, att=0.7, rel=1.0), t, 0.2)
+        t += ts[-1]; bar += 1
+    add(key(F(43), 0.4, R, 3.5, 0.2), t, 0.0); add(key(F(59), 0.3, R, 3.5, 0.2), t + 0.05, 0.1)
+
+PIECES = {'suite': suite, 'moon': moon, 'bach': bach, 'satie': satie, 'canon': canon, 'minuet': minuet, 'lullaby': lullaby, 'greensleeves': greensleeves, 'jesu': jesu}
 def music(piece, dur, seed=11):
     R = rng(seed); buf = np.zeros((2, ns(dur)))
     def add(x, t, p=0.0):

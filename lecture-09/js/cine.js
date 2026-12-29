@@ -46,7 +46,8 @@ export function solve(shot, u, tau, t, tsec) {
   const sh = [lerp((A.sh || [0, 0])[0], (Bc.sh || [0, 0])[0], k), lerp((A.sh || [0, 0])[1], (Bc.sh || [0, 0])[1], k)];
   const foc = c => { let f = c.fo; if (typeof f === 'function') f = f(tau, t); if (f == null) return d; return Array.isArray(f) ? Math.hypot(f[0] - _p.x, f[1] - _p.y, f[2] - _p.z) : f; };
   const fk = shot.rack ? EASE.io(clamp((u - shot.rack[0]) / (shot.rack[1] - shot.rack[0]), 0, 1)) : k;
-  return { p: _p, l: _l, fov, roll, yaw, pit, sh, focus: lerp(foc(A), foc(Bc), fk), ap: g('ap', 0) };
+  const focus = shot.zolly ? d - (A.d - foc(A)) : lerp(foc(A), foc(Bc), fk);   // 变焦推拉时距离不是匀速变的，焦点要一直咬住主体
+  return { p: _p, l: _l, fov, roll, yaw, pit, sh, focus, ap: g('ap', 0) };
 }
 const dist2H = c => 2 * c.d * Math.tan((c.fov || 30) * D / 2);
 export function apply(cam, S) {
